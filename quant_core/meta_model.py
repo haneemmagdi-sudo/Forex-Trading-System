@@ -24,6 +24,8 @@ Design Core:
 from __future__ import annotations
 
 import math
+import os
+import time
 from dataclasses import dataclass
 from typing import Any, Dict, Generator, List, Optional, Tuple, Union
 
@@ -270,6 +272,8 @@ class MetaLabelingClassifier:
     def save(self, filepath: str) -> None:
         """Persists the fitted MetaLabelingClassifier to disk via joblib."""
         import joblib
+        # ملف مؤقت ثم استبدال: مسار التنفيذ قد يقرأ الملف أثناء حفظه من خيط التدريب
+        temporary = f"{filepath}.tmp"
         joblib.dump({
             "model": self.model,
             "feature_names": self.feature_names,
@@ -277,7 +281,15 @@ class MetaLabelingClassifier:
             "is_fitted": self.is_fitted,
             "oos_labels": self.oos_labels_,
             "oos_probs": self.oos_probs_,
-        }, filepath)
+        }, temporary)
+        for attempt in range(10):
+            try:
+                os.replace(temporary, filepath)
+                return
+            except PermissionError:  # Windows: القارئ ما زال يفتح الملف
+                if attempt == 9:
+                    raise
+                time.sleep(0.2)
 
     @classmethod
     def load(cls, filepath: str) -> "MetaLabelingClassifier":

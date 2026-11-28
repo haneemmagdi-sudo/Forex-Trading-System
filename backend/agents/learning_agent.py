@@ -10,6 +10,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
 import json
 import asyncio
+import threading
 from datetime import datetime, timedelta
 from typing import Dict, Optional, Tuple
 from loguru import logger
@@ -59,6 +60,12 @@ class LearningAgent(BaseAgent):
         self._scaler         = None
         self._meta_model     = None
         self._model_accuracy = 0.0
+        # التعلم يعمل في خيوط عاملة: دورة واحدة في كل مرة (المجدولة أو اليدوية)، وتدريب واحد، وكاتب تأمّلات واحد.
+        # قفلا التدريب والتأمّلات يحملهما الخيط نفسه، لأن إلغاء المهمة (إيقاف الوكيل) لا يوقف خيطاً بدأ.
+        self._cycle_lock      = asyncio.Lock()
+        self._fit_lock        = threading.Lock()
+        self._reflection_lock = threading.Lock()
+        self._reflection_jobs: set = set()
 
         # حوكمة الأوزان والسلوك: Champion vs Challenger مع تراجع تلقائي (2026)
         self.champion_manager = ChampionChallengerManager(
@@ -107,9 +114,10 @@ class LearningAgent(BaseAgent):
         symbol = data.get("symbol", "UNKNOWN")
 
         # 1. كتابة التأمل الفوري في قاعدة البيانات
-        new_reflections = self._write_reflections()
-        if new_reflections:
-            self.stats["online_reflections"] = self.stats.get("online_reflections", 0) + new_reflections
+        # لا ننتظرها: ناشر الحدث هو دورة المراقبة، والنشر ينتظر هذا المعالج
+        job = asyncio.create_task(self._write_online_reflections())
+        self._reflection_jobs.add(job)
+        job.add_done_callback(self._reflection_jobs.discard)
 
         # 2. تحليل سبب النتيجة الحتمي
         cause = self._classify_outcome_cause(data)
@@ -206,6 +214,11 @@ class LearningAgent(BaseAgent):
             except Exception as e:
                 logger.debug(f"Note updating adaptive trade journal: {e}")
 
+    async def _write_online_reflections(self):
+        written = await asyncio.to_thread(self._write_reflections)
+        if written:
+            self.stats["online_reflections"] = self.stats.get("online_reflections", 0) + written
+
     async def _on_execution_telemetry(self, msg: BusMessage):
         """مراقبة كفاءة التنفيذ وسرعة البوابة من ExecutionAgent"""
         data = msg.data
@@ -231,9 +244,14 @@ class LearningAgent(BaseAgent):
             return "STRUCTURAL_REVERSAL_STOP_HIT (ضرب وقف الخسارة عند انعكاس الهيكل)"
     async def run_cycle(self):
         """دورة التعلم الكاملة"""
+        async with self._cycle_lock:
+            await self._run_learning_cycle()
+
+    async def _run_learning_cycle(self):
+        # العمل الثقيل (قاعدة البيانات والتدريب) في خيط عامل: حلقة الخادم تبقى حرة لمراقبة الصفقات
         await self.log("INFO", "🧠 بدء دورة التعلم من البيانات الحقيقية...")
         try:
-            analysis = self._analyze_history()
+            analysis = await asyncio.to_thread(self._analyze_history)
             if analysis is None:
                 await self.log("INFO", f"📊 خطأ في تحليل التاريخ")
                 return
@@ -306,7 +324,7 @@ class LearningAgent(BaseAgent):
                 logger.debug(f"Stale sweep note: {sweep_err}")
 
             # ذاكرة التأمّل: درس لكل صفقة مغلقة نتيجتها معروفة
-            reflections = self._write_reflections()
+            reflections = await asyncio.to_thread(self._write_reflections)
             if reflections:
                 self.stats["reflections_written"] = self.stats.get("reflections_written", 0) + reflections
                 await self.log("INFO", f"🧠 ذاكرة التأمّل: كُتب {reflections} درساً جديداً")
@@ -339,7 +357,9 @@ class LearningAgent(BaseAgent):
         يبني صفوف تأمّل للصفقات المغلقة التي نتيجتها معروفة ولم يُسجَّل لها
         درس بعد، ويربطها بحكم مجلس الظل عبر trade_ticket → signal_id.
         الدرس بقواعد حتمية (بلا LLM) حتى لا يعتمد على مزوّد خارجي.
+        تُستدعى من خيط عامل: إن كان كاتب آخر يعمل تنتظر دورها ثم تكتب ما تبقّى.
         """
+        self._reflection_lock.acquire()
         db = None
         written = 0
         try:
@@ -394,6 +414,7 @@ class LearningAgent(BaseAgent):
         finally:
             if db:
                 db.close()
+            self._reflection_lock.release()
         return written
 
     @staticmethod
@@ -681,7 +702,18 @@ class LearningAgent(BaseAgent):
 
     # ── تدريب النموذج ML ─────────────────────────────────────────────
     async def _train_model(self) -> float:
-        """تدريب GradientBoosting + RandomForest على البيانات الحقيقية"""
+        """التدريب في خيط عامل، ثم تُسند النماذج الجديدة دفعةً واحدة على حلقة الخادم."""
+        trained: dict = {}
+        accuracy = await asyncio.to_thread(self._fit_models_exclusively, trained)
+        self.__dict__.update(trained)
+        return accuracy
+
+    def _fit_models_exclusively(self, trained: dict) -> float:
+        with self._fit_lock:
+            return self._fit_models(trained)
+
+    def _fit_models(self, trained: dict) -> float:
+        """تدريب GradientBoosting + RandomForest على البيانات الحقيقية (يملأ trained ولا يعدّل الوكيل)."""
         db = None
         accuracy = 0.0
         try:
@@ -696,6 +728,7 @@ class LearningAgent(BaseAgent):
             # 1. ربط الصفقات الكلاسيكية بالإشارات في قاعدة البيانات تلقائياً
             # نجد الصفقات التي لا تحتوي إشارتها على تذكرة الصفقة
             unlinked_trades = db.query(Trade).all()
+            links: dict = {}  # معرّف الإشارة → تذكرة الصفقة
             for trade in unlinked_trades:
                 sig_dir = "BUY" if trade.type.value == "BUY" else "SELL"
                 # نبحث عن إشارة تم إنشاؤها في نافذة 90 ثانية قبل فتح الصفقة
@@ -708,9 +741,14 @@ class LearningAgent(BaseAgent):
                 ).order_by(SignalModel.created_at.desc()).first()
 
                 if sig:
-                    sig.executed = True
-                    sig.trade_ticket = trade.ticket
-            
+                    links[sig.id] = trade.ticket
+
+            # تحديث مشروط: إن ربط ExecutionAgent الإشارة أثناء البحث فربطه هو المعتمد
+            for signal_id, ticket in links.items():
+                db.query(SignalModel).filter(
+                    SignalModel.id == signal_id,
+                    SignalModel.trade_ticket == None,
+                ).update({"executed": True, "trade_ticket": ticket}, synchronize_session=False)
             db.commit()
 
             # جلب الإشارات مرتّبة زمنياً (شرط أساسي لمنع التسرّب الزمني في Time-Series CV)
@@ -794,7 +832,7 @@ class LearningAgent(BaseAgent):
                 from quant_core.meta_model import MetaLabelingClassifier
                 meta_clf = MetaLabelingClassifier(calibration_method="sigmoid", n_splits=min(4, max(2, len(X) // 3)))
                 meta_metrics = meta_clf.fit(X, y)
-                self._meta_model = meta_clf
+                trained["_meta_model"] = meta_clf
                 if meta_clf.is_fitted:
                     meta_clf.save(META_MODEL_PATH)
                 logger.info(
@@ -803,13 +841,15 @@ class LearningAgent(BaseAgent):
                     f"Saved={META_MODEL_PATH}"
                 )
                 # P3: بوابة التفعيل — الاحتمال لا يصل إلى التحجيم قبل اجتياز شروط OOS
-                logger.info(self._meta_gate_decision().summary())
+                logger.info(self._meta_gate_decision(meta_clf).summary())
             except Exception as meta_err:
                 logger.warning(f"⚠️ تعذر تدريب نموذج Meta-Labeling المعاير: {meta_err}")
 
-            self._model  = gb_model  # النموذج الرئيسي
-            self._rf_model = rf_model
-            self._scaler = scaler
+            trained.update(
+                _model=gb_model,  # النموذج الرئيسي
+                _rf_model=rf_model,
+                _scaler=scaler,
+            )
 
             # حفظ على القرص للاستمرارية
             joblib.dump(gb_model, MODEL_PATH)
@@ -851,12 +891,13 @@ class LearningAgent(BaseAgent):
         except Exception as e:
             logger.warning(f"⚠️ لم يُحمل النموذج: {e}")
 
-    def _meta_gate_decision(self):
-        """P3: قرار بوابة التفعيل للنموذج المعاير الحالي (مغلقة إن لم يوجد نموذج)."""
+    def _meta_gate_decision(self, model=None):
+        """P3: قرار بوابة التفعيل للنموذج المعاير (الحالي ما لم يُمرَّر غيره؛ مغلقة إن لم يوجد نموذج)."""
         from quant_core.activation_gate import MetaActivationGate, GateDecision
-        if not self._meta_model or not getattr(self._meta_model, "is_fitted", False):
+        model = self._meta_model if model is None else model
+        if not model or not getattr(model, "is_fitted", False):
             return GateDecision(active=False, reasons=("not_fitted",))
-        return self._meta_model.activation_decision(MetaActivationGate(**META_GATE))
+        return model.activation_decision(MetaActivationGate(**META_GATE))
 
     def predict_calibrated(self, signal_features: list) -> Optional[float]:
         """

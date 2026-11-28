@@ -61,7 +61,8 @@ ASSUMPTIONS = [
     "Spread: per-bar spread_pips column from MT5 export (falls back to --default-spread-pips). Commission = --commission-per-lot round turn.",
     "NOT replicated: news blackout/sentiment, reflection cooldown, adaptive confidence boost, TimesFM, shadow council, learned vote weights, "
     "SafeExecutionGateway consensus/extra gates, partial closes (disabled in config), margin/stop-out.",
-    "Hedge mode (DD>=hedge_dd_percent) is simulated but fires once per monitor cycle (replay has ~4 cycles/bar vs ~3600/hour live).",
+    "Hedge mode (DD>=hedge_dd_percent) is simulated: one hedge per symbol basket per drawdown episode, cooldown in simulated time; "
+    "checked ~4 times/bar vs every second live.",
     "Cascade protection counts every losing POSITION close (a 3-layer losing basket counts as 3).",
     "H4 filter built by resampling H1 (server-time bins), including the forming H4 bar like live get_ohlcv(pos 0).",
 ]
@@ -643,6 +644,7 @@ class Replay:
         self._sess_patch.start()
         agent = mon.MonitorAgent(self.broker)
         agent._get_db_trade = lambda t: None
+        agent._clock = lambda: (self.broker.sim_time - datetime(2000, 1, 1)).total_seconds()
 
         async def _quiet_log(level, message, extra=None):
             return None
