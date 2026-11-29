@@ -30,7 +30,7 @@ import agents.learning_agent as la
 import agents.monitor_agent as monitor_module
 from agents.monitor_agent import MonitorAgent
 from backtest import replay_backtest as rb
-from config import STRATEGY
+from config import MAGIC_NUMBERS, STRATEGY
 from models.database import (
     AgentReflection, Base, FSMRegime, Signal, SignalDirection, Trade, TradeStatus, TradeType,
 )
@@ -39,7 +39,8 @@ from quant_core.meta_model import MetaLabelingClassifier
 
 # ── التحوط الذكي ──────────────────────────────────────────────────────
 def position(ticket, symbol="EURUSD", profit=-50.0, comment="AI_Agent"):
-    return {"ticket": ticket, "profit": profit, "volume": 0.1, "type": "BUY", "symbol": symbol, "comment": comment}
+    return {"ticket": ticket, "profit": profit, "volume": 0.1, "type": "BUY", "symbol": symbol, "comment": comment,
+            "magic": MAGIC_NUMBERS["live_engine"]}
 
 
 class HedgeBroker:
@@ -340,14 +341,17 @@ class LearningDoesNotFreezeTheServerTests(LearningBase):
     def test_activation_gate_after_training_runs_off_the_loop(self):
         self.seed()
         original = self.agent._meta_gate_decision
+        gate_threads = []
 
-        def slow_gate(*args):
-            time.sleep(SLOW)
+        def recording_gate(*args):
+            gate_threads.append(threading.current_thread())
             return original(*args)
 
-        self.agent._meta_gate_decision = slow_gate
-        asyncio.run(self.agent._train_model())          # استيراد المكتبات أول مرة خارج القياس
-        self.assert_responsive(self.agent._train_model())
+        self.agent._meta_gate_decision = recording_gate
+        loop_thread = threading.current_thread()        # asyncio.run يشغّل الحلقة على خيط الاختبار
+        asyncio.run(self.agent._train_model())
+        self.assertTrue(gate_threads, "لم تُستدعَ بوابة التفعيل أثناء التدريب")
+        self.assertNotIn(loop_thread, gate_threads)
 
     def test_close_event_does_not_wait_for_lessons_but_they_get_written(self):
         written = []

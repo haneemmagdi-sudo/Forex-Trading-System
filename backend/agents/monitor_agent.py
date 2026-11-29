@@ -527,23 +527,32 @@ class MonitorAgent(BaseAgent):
         """ساعة مهلة التحوط؛ أداة إعادة التشغيل تستبدلها بوقت المحاكاة."""
         return time.monotonic()
 
+    def _system_baskets(self) -> dict:
+        """رمز → صفقاته الداخلة في سلة النظام (مرشّح هدف/وقف السلة نفسه: basket_filter_by_magic)."""
+        positions = self.mt5.get_open_positions()
+        if STRATEGY.get("basket_filter_by_magic", True):
+            system_magics = set(MAGIC_NUMBERS.values())
+            positions = [p for p in positions if p.get("magic") in system_magics]
+        baskets: dict = {}
+        for pos in positions:
+            baskets.setdefault(pos["symbol"], []).append(pos)
+        return baskets
+
     def _follow_hedged_baskets(self):
         """تحديث تذاكر السلال المحوَّطة ما دامت قائمة، حتى خارج نطاق التحوط (SOFT_STOP)."""
-        open_tickets: dict = {}
-        for pos in self.mt5.get_open_positions():
-            open_tickets.setdefault(pos["symbol"], set()).add(pos.get("ticket"))
+        open_tickets = {
+            symbol: {p.get("ticket") for p in positions}
+            for symbol, positions in self._system_baskets().items()
+        }
         self._hedged_baskets = {
             symbol: frozenset(open_tickets[symbol]) if tickets & open_tickets.get(symbol, set()) else tickets
             for symbol, tickets in self._hedged_baskets.items()
         }
 
     async def _activate_hedge(self, account: dict):
-        """تفعيل Smart Hedge عند DD > hedge_dd_percent — تحوط واحد لكل سلة (رمز)"""
-        baskets: dict = {}
-        for pos in self.mt5.get_open_positions():
-            baskets.setdefault(pos["symbol"], []).append(pos)
-
-        for symbol, positions in baskets.items():
+        """تفعيل Smart Hedge عند DD > hedge_dd_percent — تحوط واحد لكل سلة (رمز)،
+        حجمه صافي حجم السلة وعكس اتجاهه، ويُفتح فقط إن كانت السلة خاسرة في مجموعها."""
+        for symbol, positions in self._system_baskets().items():
             tickets = frozenset(p.get("ticket") for p in positions)
             # تحوط مفتوح (ولو قبل إعادة تشغيل الخادم)، أو سلة ما زالت قائمة ونالت تحوطها
             has_hedge = any(str(p.get("comment", "")).startswith("AI_Hedge") for p in positions)
@@ -553,38 +562,34 @@ class MonitorAgent(BaseAgent):
             now = self._clock()
             if now < self._hedge_next_order_at.get(symbol, now):
                 continue
-            for pos in positions:
-                if pos["profit"] < 0:
-                    # فتح صفقة معاكسة بحجم أصغر للتحوط
-                    hedge_lot = round(pos["volume"] * STRATEGY.get("hedge_lot_factor", 0.7), 2)
-                    opp_dir   = "SELL" if pos["type"] == "BUY" else "BUY"
-                    tick = self.mt5.get_tick(symbol)
-                    if tick and hedge_lot >= 0.01:
-                        entry = tick["ask"] if opp_dir == "BUY" else tick["bid"]
-                        # P1 fix: protect hedge with emergency server-side SL instead of sl=0.0
-                        pip_size = MT5Connector.get_pip_size(symbol)
-                        digits = self.mt5.get_digits(symbol)
-                        sl_dist = pip_size * 50.0
-                        hedge_sl = round(entry - sl_dist, digits) if opp_dir == "BUY" else round(entry + sl_dist, digits)
-                        # تُضبط قبل الإرسال حتى لا يُعاد الأمر كل ثانية إن رُفض أو أخفق الإرسال
-                        next_at = self._clock() + STRATEGY.get("hedge_cooldown_seconds", 60)
-                        self._hedge_next_order_at = {**self._hedge_next_order_at, symbol: next_at}
-                        result = self.mt5.open_trade(
-                            symbol  = symbol,
-                            direction = opp_dir,
-                            lot     = hedge_lot,
-                            sl      = hedge_sl,
-                            tp      = 0.0,
-                            comment = "AI_Hedge",
-                        )
-                        if result.get("success"):
-                            self._hedged_baskets = {**self._hedged_baskets, symbol: tickets}
-                            await self.log("WARNING",
-                                f"🛡️ Smart Hedge | {opp_dir} {symbol} Lot:{hedge_lot}")
-                        else:
-                            await self.log("ERROR",
-                                f"❌ لم يُفتح التحوط {opp_dir} {symbol}: {result.get('error')}")
-                        break  # تحوط واحد لكل سلة
+            if sum(p.get("profit", 0.0) for p in positions) >= 0:
+                continue
+            net = sum(p["volume"] if p["type"] == "BUY" else -p["volume"] for p in positions)
+            hedge_lot = round(abs(net), 2)
+            if hedge_lot < 0.01:  # شراء وبيع متعادلان: لا صافي يُحوَّط
+                continue
+            opp_dir = "SELL" if net > 0 else "BUY"
+            tick = self.mt5.get_tick(symbol)
+            if not tick:
+                continue
+            entry = tick["ask"] if opp_dir == "BUY" else tick["bid"]
+            # P1 fix: protect hedge with emergency server-side SL instead of sl=0.0
+            pip_size = MT5Connector.get_pip_size(symbol)
+            digits = self.mt5.get_digits(symbol)
+            sl_dist = pip_size * 50.0
+            hedge_sl = round(entry - sl_dist, digits) if opp_dir == "BUY" else round(entry + sl_dist, digits)
+            # تُضبط قبل الإرسال حتى لا يُعاد الأمر كل ثانية إن رُفض أو أخفق الإرسال
+            next_at = self._clock() + STRATEGY.get("hedge_cooldown_seconds", 60)
+            self._hedge_next_order_at = {**self._hedge_next_order_at, symbol: next_at}
+            result = self.mt5.open_trade(
+                symbol  = symbol, direction = opp_dir, lot = hedge_lot,
+                sl = hedge_sl, tp = 0.0, comment = "AI_Hedge",
+            )
+            if result.get("success"):
+                self._hedged_baskets = {**self._hedged_baskets, symbol: tickets}
+                await self.log("WARNING", f"🛡️ Smart Hedge | {opp_dir} {symbol} Lot:{hedge_lot}")
+            else:
+                await self.log("ERROR", f"❌ لم يُفتح التحوط {opp_dir} {symbol}: {result.get('error')}")
 
     def _get_db_trade(self, ticket: int):
         """قراءة بيانات الصفقة من DB (مع كاش)"""

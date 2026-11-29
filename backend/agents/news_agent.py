@@ -75,7 +75,9 @@ class NewsAgent(BaseAgent):
 
             # 2026 Upgrade: تحليل اتجاه السوق عبر FinBERT + Gemma الهجين مع دمج تصنيف news_fetcher
             base_sentiment = self.fetcher.get_market_sentiment() or {}
-            ai_labels, ai_scores, ai_tones = self.sentiment_engine.aggregate_symbol_sentiment(news_list, symbols=SYMBOLS)
+            # التحليل متزامن (FinBERT وطلبات Ollama) — خارج حلقة الأحداث حتى لا يتجمّد الخادم
+            ai_labels, ai_scores, ai_tones = await asyncio.to_thread(
+                self.sentiment_engine.aggregate_symbol_sentiment, news_list, symbols=SYMBOLS)
             merged_sentiment = dict(base_sentiment)
             merged_sentiment.update(ai_labels)
             self._market_sentiment = merged_sentiment

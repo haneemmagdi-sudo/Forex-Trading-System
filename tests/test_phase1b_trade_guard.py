@@ -31,7 +31,7 @@ from fastapi.testclient import TestClient
 from backend.main import app, tradingagents_bridge
 from agents.execution_agent import ExecutionAgent
 from agents.monitor_agent import MonitorAgent
-from config import STRATEGY
+from config import MAGIC_NUMBERS, STRATEGY
 from core import mt5_connector, safe_execution_gateway
 from core.safe_execution_gateway import SafeExecutionGateway
 
@@ -125,7 +125,8 @@ class TestLiveTradingSwitch(LiveConnectorCase):
 
     def test_blocked_hedge_is_not_logged_as_opened(self):
         mt5 = MagicMock()
-        mt5.get_open_positions.return_value = [{"profit": -50.0, "volume": 0.1, "type": "BUY", "symbol": "EURUSD"}]
+        mt5.get_open_positions.return_value = [{"profit": -50.0, "volume": 0.1, "type": "BUY", "symbol": "EURUSD",
+                                                "magic": MAGIC_NUMBERS["live_engine"]}]
         mt5.get_tick.return_value = {"ask": 1.1002, "bid": 1.1000}
         mt5.get_digits.return_value = 5
         mt5.open_trade.return_value = {"success": False, "error": "BLOCKED"}

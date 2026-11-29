@@ -14,9 +14,11 @@ news_sentiment_engine.py — محرك مشاعر الأخبار الهجين (20
 """
 from __future__ import annotations
 
+import http.client
 import json
 import logging
 import re
+import urllib.error
 import urllib.request
 from dataclasses import dataclass, field, asdict
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -77,6 +79,7 @@ class HybridNewsSentimentEngine:
         self._finbert = finbert_pipeline
         self._finbert_load_attempted = finbert_pipeline is not None
         self._gemma_client = gemma_client
+        self._gemma_unreachable = False  # يُصفَّر مع كل دورة تجميع
 
     def _ensure_finbert(self):
         if self._finbert is not None or self._finbert_load_attempted or not self.use_finbert:
@@ -158,6 +161,8 @@ class HybridNewsSentimentEngine:
             except Exception as exc:
                 logger.debug("Custom Gemma client failed: %s", exc)
                 return None
+        if self._gemma_unreachable:
+            return None
         # Local Ollama HTTP call (strictly localhost, fast 3s timeout)
         prompt = (
             "Classify this Forex macro headline and reply ONLY with valid JSON keys "
@@ -182,6 +187,16 @@ class HybridNewsSentimentEngine:
                 body = json.loads(resp.read().decode("utf-8"))
                 raw = body.get("response", "{}")
                 return json.loads(raw) if isinstance(raw, str) else raw
+        except urllib.error.HTTPError:
+            return None  # الخادم ردّ: ليس فشل اتصال
+        except (OSError, http.client.HTTPException) as exc:
+            # لا خادم أو انتهت المهلة: لا معنى لانتظار المهلة مع كل خبر باقٍ في هذه الدورة
+            self._gemma_unreachable = True
+            logger.warning(
+                "Gemma unreachable at %s, skipped for the rest of this cycle: %s",
+                self.gemma_ollama_url, exc,
+            )
+            return None
         except Exception:
             return None
 
@@ -237,6 +252,7 @@ class HybridNewsSentimentEngine:
           - scores: {symbol: float in [-1.0, +1.0]}
           - tones:  {symbol: "HAWKISH"|"DOVISH"|"NEUTRAL"}
         """
+        self._gemma_unreachable = False  # محاولة جديدة في كل دورة
         buckets: Dict[str, List[float]] = {}
         tones: Dict[str, str] = {}
         for item in news_items or []:
