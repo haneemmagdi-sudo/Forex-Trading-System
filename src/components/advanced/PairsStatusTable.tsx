@@ -43,11 +43,11 @@ const PAIRS = [
 ];
 
 const REGIMES = [
-  { key: 'STRONG_TREND', label: 'اتجاه قوي 🚀', color: '#10b981', bg: 'bg-emerald-500/15', border: 'border-emerald-500/40', text: 'text-emerald-400' },
-  { key: 'SLOW_TREND',   label: 'اتجاه هادئ 🔵', color: '#3b82f6', bg: 'bg-blue-500/15',   border: 'border-blue-500/40',   text: 'text-blue-400'    },
-  { key: 'LOW_VOL_RANGE',label: 'نطاق هادئ 🟡',  color: '#f59e0b', bg: 'bg-yellow-500/15', border: 'border-yellow-500/40', text: 'text-yellow-400'  },
-  { key: 'HIGH_VOL_RANGE',label:'نطاق متقلب ⚠️', color: '#f97316', bg: 'bg-orange-500/15', border: 'border-orange-500/40', text: 'text-orange-400'  },
-  { key: 'CHAOS',        label: 'فوضى 🔴',       color: '#ef4444', bg: 'bg-red-500/15',    border: 'border-red-500/40',    text: 'text-red-400'     },
+  { key: 'STRONG_TREND', label: 'اتجاه قوي 🚀', color: '#00c758', bg: 'bg-emerald-500/15', border: 'border-emerald-500/40', text: 'text-emerald-700' },
+  { key: 'SLOW_TREND',   label: 'اتجاه هادئ 🔵', color: '#3080ff', bg: 'bg-blue-500/15',   border: 'border-blue-500/40',   text: 'text-blue-700'    },
+  { key: 'LOW_VOL_RANGE',label: 'نطاق هادئ 🟡',  color: '#edb200', bg: 'bg-yellow-500/15', border: 'border-yellow-500/40', text: 'text-yellow-700'  },
+  { key: 'HIGH_VOL_RANGE',label:'نطاق متقلب ⚠️', color: '#f97015', bg: 'bg-orange-500/15', border: 'border-orange-500/40', text: 'text-orange-700'  },
+  { key: 'CHAOS',        label: 'فوضى 🔴',       color: '#fb2c36', bg: 'bg-red-500/15',    border: 'border-red-500/40',    text: 'text-red-700'     },
 ];
 
 function getRegime(key: string) {
@@ -186,26 +186,26 @@ function VoteBar({ buyPct, sellPct, neutralPct }: { buyPct: number; sellPct: num
 function DecisionBadge({ decision, confidence }: { decision: string; confidence: number }) {
   if (decision === 'BUY') return (
     <div className="flex flex-col items-center gap-1">
-      <span className="flex items-center gap-1 px-3 py-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-400 rounded-lg text-xs font-black">
+      <span className="flex items-center gap-1 px-3 py-1.5 bg-emerald-500/20 border border-emerald-400/50 text-emerald-700 rounded-lg text-xs font-black">
         <span className="text-base">📈</span> شراء
       </span>
-      <span className="text-emerald-400/70 text-xs font-mono">{confidence}%</span>
+      <span className="text-emerald-700/70 text-xs font-mono">{confidence}%</span>
     </div>
   );
   if (decision === 'SELL') return (
     <div className="flex flex-col items-center gap-1">
-      <span className="flex items-center gap-1 px-3 py-1.5 bg-red-500/20 border border-red-400/50 text-red-400 rounded-lg text-xs font-black">
+      <span className="flex items-center gap-1 px-3 py-1.5 bg-red-500/20 border border-red-400/50 text-red-700 rounded-lg text-xs font-black">
         <span className="text-base">📉</span> بيع
       </span>
-      <span className="text-red-400/70 text-xs font-mono">{confidence}%</span>
+      <span className="text-red-700/70 text-xs font-mono">{confidence}%</span>
     </div>
   );
   return (
     <div className="flex flex-col items-center gap-1">
-      <span className="flex items-center gap-1 px-3 py-1.5 bg-gray-500/20 border border-gray-400/30 text-gray-500 rounded-lg text-xs font-bold">
+      <span className="flex items-center gap-1 px-3 py-1.5 bg-gray-500/20 border border-gray-400/30 text-muted rounded-lg text-xs font-bold">
         <span className="text-base">⏸️</span> محايد
       </span>
-      <span className="text-gray-600 text-xs font-mono">{confidence}%</span>
+      <span className="text-faint text-xs font-mono">{confidence}%</span>
     </div>
   );
 }
@@ -269,19 +269,19 @@ export default function PairsStatusTable() {
     <div className="space-y-4" dir="rtl">
 
       {/* ═══ Hero ═══════════════════════════════════════════════ */}
-      <div className="bg-gradient-to-br from-slate-800/80 via-purple-900/30 to-slate-800/80 rounded-3xl p-6 border border-purple-500/30 relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(139,92,246,0.12),transparent_60%)] pointer-events-none" />
+      <div className="bg-gradient-to-br from-white via-purple-100/30 to-surface-soft rounded-3xl p-6 border border-purple-500/30 relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,rgba(254,110,0,0.12),transparent_60%)] pointer-events-none" />
         <div className="relative">
           <div className="flex items-center justify-between flex-wrap gap-3 mb-5">
             <div>
-              <h2 className="text-3xl font-black text-white mb-1">📊 جدول حالة الأزواج</h2>
-              <p className="text-gray-400 text-sm">
+              <h2 className="text-3xl font-black text-ink mb-1">📊 جدول حالة الأزواج</h2>
+              <p className="text-muted text-sm">
                 {connected ? '🟢 بيانات حقيقية من Backend' : '🟡 محاكاة — شغّل الـ Backend لبيانات حقيقية'}
                 {' '} • يتحدث كل 1.5 ثانية
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <label className="flex items-center gap-2 text-sm text-gray-400 cursor-pointer select-none">
+              <label className="flex items-center gap-2 text-sm text-muted cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={highlightNew}
@@ -292,7 +292,7 @@ export default function PairsStatusTable() {
               </label>
               <button
                 onClick={() => setShowExtra(!showExtra)}
-                className="px-3 py-1.5 bg-white/5 border border-white/10 text-gray-400 text-xs rounded-lg hover:text-white transition-all"
+                className="px-3 py-1.5 bg-white border border-outline text-muted text-xs rounded-lg hover:text-ink transition-all"
               >
                 {showExtra ? '▲ إخفاء تفاصيل' : '▼ إظهار تفاصيل'}
               </button>
@@ -302,28 +302,28 @@ export default function PairsStatusTable() {
           {/* ─── ملخص الإحصائيات ─── */}
           <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
             <div className="bg-emerald-500/10 border border-emerald-400/30 rounded-xl p-3 text-center">
-              <div className="text-2xl font-black text-emerald-400">{buyCount}</div>
-              <div className="text-xs text-emerald-400/70">📈 شراء</div>
+              <div className="text-2xl font-black text-emerald-700">{buyCount}</div>
+              <div className="text-xs text-emerald-700/70">📈 شراء</div>
             </div>
             <div className="bg-red-500/10 border border-red-400/30 rounded-xl p-3 text-center">
-              <div className="text-2xl font-black text-red-400">{sellCount}</div>
-              <div className="text-xs text-red-400/70">📉 بيع</div>
+              <div className="text-2xl font-black text-red-700">{sellCount}</div>
+              <div className="text-xs text-red-700/70">📉 بيع</div>
             </div>
             <div className="bg-gray-500/10 border border-gray-400/30 rounded-xl p-3 text-center">
-              <div className="text-2xl font-black text-gray-400">{holdCount}</div>
-              <div className="text-xs text-gray-400/70">⏸️ محايد</div>
+              <div className="text-2xl font-black text-muted">{holdCount}</div>
+              <div className="text-xs text-muted">⏸️ محايد</div>
             </div>
             <div className="bg-blue-500/10 border border-blue-400/30 rounded-xl p-3 text-center">
-              <div className="text-2xl font-black text-blue-400">{trendCount}</div>
-              <div className="text-xs text-blue-400/70">🚀 اتجاه</div>
+              <div className="text-2xl font-black text-blue-700">{trendCount}</div>
+              <div className="text-xs text-blue-700/70">🚀 اتجاه</div>
             </div>
             <div className="bg-yellow-500/10 border border-yellow-400/30 rounded-xl p-3 text-center">
-              <div className="text-2xl font-black text-yellow-400">{rangeCount}</div>
-              <div className="text-xs text-yellow-400/70">🔄 نطاق/فوضى</div>
+              <div className="text-2xl font-black text-yellow-700">{rangeCount}</div>
+              <div className="text-xs text-yellow-700/70">🔄 نطاق/فوضى</div>
             </div>
             <div className="bg-purple-500/10 border border-purple-400/30 rounded-xl p-3 text-center">
-              <div className="text-2xl font-black text-purple-400">{avgConf}%</div>
-              <div className="text-xs text-purple-400/70">⚡ متوسط الثقة</div>
+              <div className="text-2xl font-black text-purple-700">{avgConf}%</div>
+              <div className="text-xs text-purple-700/70">⚡ متوسط الثقة</div>
             </div>
           </div>
         </div>
@@ -333,13 +333,13 @@ export default function PairsStatusTable() {
       <div className="flex flex-wrap items-center gap-3">
         {/* بحث */}
         <div className="relative">
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 text-sm">🔎</span>
+          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted text-sm">🔎</span>
           <input
             type="text"
             placeholder="بحث... EUR/USD"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="bg-white/5 border border-white/10 text-white text-sm rounded-xl pr-9 pl-4 py-2 w-40 focus:outline-none focus:border-purple-400 placeholder-gray-600"
+            className="bg-white border border-outline text-ink text-sm rounded-xl pr-9 pl-4 py-2 w-40 focus:outline-none focus:border-purple-400 placeholder-faint"
           />
         </div>
 
@@ -350,11 +350,11 @@ export default function PairsStatusTable() {
             onClick={() => setFilter(f)}
             className={`px-4 py-2 rounded-xl text-xs font-bold border transition-all ${
               filter === f
-                ? f === 'BUY'      ? 'bg-emerald-500/30 border-emerald-400/60 text-emerald-300'
-                : f === 'SELL'     ? 'bg-red-500/30 border-red-400/60 text-red-300'
-                : f === 'NO_TRADE' ? 'bg-gray-500/30 border-gray-400/60 text-gray-300'
-                :                    'bg-purple-500/30 border-purple-400/60 text-purple-300'
-                : 'bg-white/5 border-white/10 text-gray-500 hover:text-gray-300 hover:bg-white/8'
+                ? f === 'BUY'      ? 'bg-emerald-500/30 border-emerald-400/60 text-emerald-700'
+                : f === 'SELL'     ? 'bg-red-500/30 border-red-400/60 text-red-700'
+                : f === 'NO_TRADE' ? 'bg-gray-500/30 border-gray-400/60 text-ink'
+                :                    'bg-purple-500/30 border-purple-400/60 text-purple-700'
+                : 'bg-white border-outline text-muted hover:text-ink hover:bg-white'
             }`}
           >
             {f === 'all' ? '🔍 الكل' : f === 'BUY' ? '📈 شراء' : f === 'SELL' ? '📉 بيع' : '⏸️ محايد'}
@@ -368,17 +368,17 @@ export default function PairsStatusTable() {
       </div>
 
       {/* ═══ الجدول الرئيسي ══════════════════════════════════════ */}
-      <div className="bg-white/3 backdrop-blur-xl rounded-2xl border border-white/10 overflow-hidden shadow-2xl">
+      <div className="bg-white backdrop-blur-xl rounded-2xl border border-outline overflow-hidden shadow-2xl">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
 
             {/* ─── Header ─── */}
             <thead>
-              <tr className="bg-gradient-to-r from-purple-900/40 via-slate-800/60 to-purple-900/40 border-b border-white/10">
+              <tr className="bg-gradient-to-r from-purple-100/40 via-white to-purple-100/40 border-b border-outline">
                 <th className="px-4 py-4 text-right">
                   <button
                     onClick={() => handleSort('symbol')}
-                    className="flex items-center gap-1 text-gray-300 font-bold text-xs uppercase tracking-wider hover:text-white transition-all"
+                    className="flex items-center gap-1 text-ink font-bold text-xs uppercase tracking-wider hover:text-ink transition-all"
                   >
                     <SortIcon col="symbol" />
                     💱 الزوج
@@ -387,7 +387,7 @@ export default function PairsStatusTable() {
                 <th className="px-4 py-4 text-right">
                   <button
                     onClick={() => handleSort('regime')}
-                    className="flex items-center gap-1 text-gray-300 font-bold text-xs uppercase tracking-wider hover:text-white transition-all"
+                    className="flex items-center gap-1 text-ink font-bold text-xs uppercase tracking-wider hover:text-ink transition-all"
                   >
                     <SortIcon col="regime" />
                     🔍 حالة البيئة (FSM)
@@ -396,7 +396,7 @@ export default function PairsStatusTable() {
                 <th className="px-4 py-4 text-center">
                   <button
                     onClick={() => handleSort('sellPct')}
-                    className="flex items-center justify-center gap-1 text-red-400 font-bold text-xs uppercase tracking-wider hover:text-red-300 transition-all w-full"
+                    className="flex items-center justify-center gap-1 text-red-700 font-bold text-xs uppercase tracking-wider hover:text-red-700 transition-all w-full"
                   >
                     <SortIcon col="sellPct" />
                     📉 نسبة البيع
@@ -405,21 +405,21 @@ export default function PairsStatusTable() {
                 <th className="px-4 py-4 text-center">
                   <button
                     onClick={() => handleSort('buyPct')}
-                    className="flex items-center justify-center gap-1 text-emerald-400 font-bold text-xs uppercase tracking-wider hover:text-emerald-300 transition-all w-full"
+                    className="flex items-center justify-center gap-1 text-emerald-700 font-bold text-xs uppercase tracking-wider hover:text-emerald-700 transition-all w-full"
                   >
                     <SortIcon col="buyPct" />
                     📈 نسبة الشراء
                   </button>
                 </th>
                 <th className="px-4 py-4 text-center">
-                  <span className="text-gray-300 font-bold text-xs uppercase tracking-wider">
+                  <span className="text-ink font-bold text-xs uppercase tracking-wider">
                     📊 توزيع الأصوات
                   </span>
                 </th>
                 <th className="px-4 py-4 text-center">
                   <button
                     onClick={() => handleSort('agentDecision')}
-                    className="flex items-center justify-center gap-1 text-purple-400 font-bold text-xs uppercase tracking-wider hover:text-purple-300 transition-all w-full"
+                    className="flex items-center justify-center gap-1 text-purple-700 font-bold text-xs uppercase tracking-wider hover:text-purple-700 transition-all w-full"
                   >
                     <SortIcon col="agentDecision" />
                     🤖 قرار الوكلاء
@@ -429,21 +429,21 @@ export default function PairsStatusTable() {
                   <>
                     <th className="px-4 py-4 text-center">
                       <button onClick={() => handleSort('rsi')}
-                        className="flex items-center justify-center gap-1 text-gray-300 font-bold text-xs uppercase tracking-wider hover:text-white transition-all w-full">
+                        className="flex items-center justify-center gap-1 text-ink font-bold text-xs uppercase tracking-wider hover:text-ink transition-all w-full">
                         <SortIcon col="rsi" />RSI
                       </button>
                     </th>
                     <th className="px-4 py-4 text-center">
-                      <span className="text-gray-300 font-bold text-xs">Spread</span>
+                      <span className="text-ink font-bold text-xs">Spread</span>
                     </th>
                     <th className="px-4 py-4 text-center">
                       <button onClick={() => handleSort('dayPnl')}
-                        className="flex items-center justify-center gap-1 text-gray-300 font-bold text-xs uppercase tracking-wider hover:text-white transition-all w-full">
+                        className="flex items-center justify-center gap-1 text-ink font-bold text-xs uppercase tracking-wider hover:text-ink transition-all w-full">
                         <SortIcon col="dayPnl" />P&L اليوم
                       </button>
                     </th>
                     <th className="px-4 py-4 text-center">
-                      <span className="text-gray-300 font-bold text-xs">آخر إشارة</span>
+                      <span className="text-ink font-bold text-xs">آخر إشارة</span>
                     </th>
                   </>
                 )}
@@ -451,7 +451,7 @@ export default function PairsStatusTable() {
             </thead>
 
             {/* ─── Body ─── */}
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-outline">
               {filtered.map((pair, rowIdx) => {
                 const regime = getRegime(pair.regime);
                 const isFlash = highlightNew && pair.isUpdated;
@@ -460,7 +460,7 @@ export default function PairsStatusTable() {
                 return (
                   <tr
                     key={pair.symbol}
-                    className={`transition-all duration-500 hover:bg-white/5 ${decColor} ${
+                    className={`transition-all duration-500 hover:bg-white ${decColor} ${
                       isFlash ? 'animate-pulse bg-purple-500/5' : ''
                     }`}
                   >
@@ -471,10 +471,10 @@ export default function PairsStatusTable() {
                           {rowIdx + 1}
                         </div>
                         <div>
-                          <div className="text-white font-bold text-sm">{pair.symbol}</div>
+                          <div className="text-ink font-bold text-sm">{pair.symbol}</div>
                           <div className="flex items-center gap-1.5 mt-0.5">
-                            <span className="text-gray-400 font-mono text-xs">{pair.price}</span>
-                            <span className={`text-xs font-bold ${pair.change >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                            <span className="text-muted font-mono text-xs">{pair.price}</span>
+                            <span className={`text-xs font-bold ${pair.change >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                               {pair.change >= 0 ? '+' : ''}{pair.change}%
                             </span>
                           </div>
@@ -493,10 +493,10 @@ export default function PairsStatusTable() {
                     {/* ── نسبة البيع ── */}
                     <td className="px-4 py-3 text-center">
                       <div className="flex flex-col items-center gap-1">
-                        <div className={`text-xl font-black ${pair.sellPct > 55 ? 'text-red-400' : pair.sellPct > 40 ? 'text-orange-400' : 'text-gray-500'}`}>
+                        <div className={`text-xl font-black ${pair.sellPct > 55 ? 'text-red-700' : pair.sellPct > 40 ? 'text-orange-700' : 'text-muted'}`}>
                           {pair.sellPct}%
                         </div>
-                        <div className="w-16 h-1.5 bg-black/30 rounded-full overflow-hidden">
+                        <div className="w-16 h-1.5 bg-surface-soft/70 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-red-500 rounded-full transition-all duration-500"
                             style={{ width: `${pair.sellPct}%` }}
@@ -508,10 +508,10 @@ export default function PairsStatusTable() {
                     {/* ── نسبة الشراء ── */}
                     <td className="px-4 py-3 text-center">
                       <div className="flex flex-col items-center gap-1">
-                        <div className={`text-xl font-black ${pair.buyPct > 55 ? 'text-emerald-400' : pair.buyPct > 40 ? 'text-teal-400' : 'text-gray-500'}`}>
+                        <div className={`text-xl font-black ${pair.buyPct > 55 ? 'text-emerald-700' : pair.buyPct > 40 ? 'text-teal-700' : 'text-muted'}`}>
                           {pair.buyPct}%
                         </div>
-                        <div className="w-16 h-1.5 bg-black/30 rounded-full overflow-hidden">
+                        <div className="w-16 h-1.5 bg-surface-soft/70 rounded-full overflow-hidden">
                           <div
                             className="h-full bg-emerald-500 rounded-full transition-all duration-500"
                             style={{ width: `${pair.buyPct}%` }}
@@ -524,10 +524,10 @@ export default function PairsStatusTable() {
                     <td className="px-4 py-3">
                       <div className="space-y-1.5 min-w-[120px]">
                         <VoteBar buyPct={pair.buyPct} sellPct={pair.sellPct} neutralPct={pair.neutralPct} />
-                        <div className="flex justify-between text-xs text-gray-600">
-                          <span className="text-emerald-500">{pair.buyPct}%</span>
-                          <span className="text-gray-600">{pair.neutralPct}%</span>
-                          <span className="text-red-500">{pair.sellPct}%</span>
+                        <div className="flex justify-between text-xs text-faint">
+                          <span className="text-emerald-600">{pair.buyPct}%</span>
+                          <span className="text-faint">{pair.neutralPct}%</span>
+                          <span className="text-red-600">{pair.sellPct}%</span>
                         </div>
                       </div>
                     </td>
@@ -542,25 +542,25 @@ export default function PairsStatusTable() {
                       <>
                         <td className="px-4 py-3 text-center">
                           <div className={`text-sm font-bold font-mono ${
-                            pair.rsi > 70 ? 'text-red-400' : pair.rsi < 30 ? 'text-emerald-400' : 'text-gray-300'
+                            pair.rsi > 70 ? 'text-red-700' : pair.rsi < 30 ? 'text-emerald-700' : 'text-ink'
                           }`}>
                             {pair.rsi}
                           </div>
-                          <div className="text-xs text-gray-600">
+                          <div className="text-xs text-faint">
                             {pair.rsi > 70 ? 'تشبع شرائي' : pair.rsi < 30 ? 'تشبع بيعي' : 'عادي'}
                           </div>
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <span className={`text-xs font-mono ${pair.spread < 1.2 ? 'text-emerald-400' : 'text-yellow-400'}`}>
+                          <span className={`text-xs font-mono ${pair.spread < 1.2 ? 'text-emerald-700' : 'text-yellow-700'}`}>
                             {pair.spread}
                           </span>
                         </td>
                         <td className="px-4 py-3 text-center">
-                          <span className={`text-sm font-bold ${pair.dayPnl >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                          <span className={`text-sm font-bold ${pair.dayPnl >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                             {pair.dayPnl >= 0 ? '+' : ''}${pair.dayPnl.toFixed(2)}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-center text-xs text-gray-500">
+                        <td className="px-4 py-3 text-center text-xs text-muted">
                           {pair.lastSignalTime}
                         </td>
                       </>
@@ -571,7 +571,7 @@ export default function PairsStatusTable() {
 
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={showExtra ? 10 : 6} className="py-12 text-center text-gray-600">
+                  <td colSpan={showExtra ? 10 : 6} className="py-12 text-center text-faint">
                     لا توجد أزواج تطابق البحث
                   </td>
                 </tr>
@@ -581,7 +581,7 @@ export default function PairsStatusTable() {
         </div>
 
         {/* ─── Footer ─── */}
-        <div className="px-4 py-3 border-t border-white/10 bg-black/20 flex items-center justify-between text-xs text-gray-600">
+        <div className="px-4 py-3 border-t border-outline bg-surface-soft/50 flex items-center justify-between text-xs text-faint">
           <span>إجمالي الأزواج: {filtered.length} / {pairs.length}</span>
           <span className="flex items-center gap-1.5">
             <span className="w-2 h-2 bg-purple-400 rounded-full animate-pulse" />
@@ -595,51 +595,51 @@ export default function PairsStatusTable() {
 
         {/* أزواج الشراء */}
         <div className="bg-emerald-500/8 rounded-2xl p-5 border border-emerald-500/30">
-          <h3 className="text-emerald-400 font-bold mb-3 flex items-center gap-2">
+          <h3 className="text-emerald-700 font-bold mb-3 flex items-center gap-2">
             <span className="text-xl">📈</span> أزواج الشراء ({buyCount})
           </h3>
           <div className="space-y-2">
             {pairs.filter(p => p.agentDecision === 'BUY').map(p => (
-              <div key={p.symbol} className="flex items-center justify-between bg-black/20 rounded-lg px-3 py-2">
+              <div key={p.symbol} className="flex items-center justify-between bg-surface-soft/50 rounded-lg px-3 py-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-white font-bold text-sm">{p.symbol}</span>
+                  <span className="text-ink font-bold text-sm">{p.symbol}</span>
                   <RegimeBadge regime={p.regime} />
                 </div>
                 <div className="text-right">
-                  <div className="text-emerald-400 font-bold text-sm">{p.buyPct}% BUY</div>
-                  <div className="text-gray-500 text-xs">ثقة: {p.confidence}%</div>
+                  <div className="text-emerald-700 font-bold text-sm">{p.buyPct}% BUY</div>
+                  <div className="text-muted text-xs">ثقة: {p.confidence}%</div>
                 </div>
               </div>
             ))}
-            {buyCount === 0 && <div className="text-gray-600 text-sm text-center py-2">لا توجد</div>}
+            {buyCount === 0 && <div className="text-faint text-sm text-center py-2">لا توجد</div>}
           </div>
         </div>
 
         {/* أزواج البيع */}
         <div className="bg-red-500/8 rounded-2xl p-5 border border-red-500/30">
-          <h3 className="text-red-400 font-bold mb-3 flex items-center gap-2">
+          <h3 className="text-red-700 font-bold mb-3 flex items-center gap-2">
             <span className="text-xl">📉</span> أزواج البيع ({sellCount})
           </h3>
           <div className="space-y-2">
             {pairs.filter(p => p.agentDecision === 'SELL').map(p => (
-              <div key={p.symbol} className="flex items-center justify-between bg-black/20 rounded-lg px-3 py-2">
+              <div key={p.symbol} className="flex items-center justify-between bg-surface-soft/50 rounded-lg px-3 py-2">
                 <div className="flex items-center gap-2">
-                  <span className="text-white font-bold text-sm">{p.symbol}</span>
+                  <span className="text-ink font-bold text-sm">{p.symbol}</span>
                   <RegimeBadge regime={p.regime} />
                 </div>
                 <div className="text-right">
-                  <div className="text-red-400 font-bold text-sm">{p.sellPct}% SELL</div>
-                  <div className="text-gray-500 text-xs">ثقة: {p.confidence}%</div>
+                  <div className="text-red-700 font-bold text-sm">{p.sellPct}% SELL</div>
+                  <div className="text-muted text-xs">ثقة: {p.confidence}%</div>
                 </div>
               </div>
             ))}
-            {sellCount === 0 && <div className="text-gray-600 text-sm text-center py-2">لا توجد</div>}
+            {sellCount === 0 && <div className="text-faint text-sm text-center py-2">لا توجد</div>}
           </div>
         </div>
 
         {/* توزيع الـ Regimes */}
         <div className="bg-purple-500/8 rounded-2xl p-5 border border-purple-500/30">
-          <h3 className="text-purple-400 font-bold mb-3 flex items-center gap-2">
+          <h3 className="text-purple-700 font-bold mb-3 flex items-center gap-2">
             <span className="text-xl">🔍</span> توزيع البيئات
           </h3>
           <div className="space-y-2">
@@ -649,15 +649,15 @@ export default function PairsStatusTable() {
               return (
                 <div key={r.key} className="flex items-center gap-3">
                   <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: r.color }} />
-                  <span className="text-gray-300 text-xs flex-1">{r.label}</span>
+                  <span className="text-ink text-xs flex-1">{r.label}</span>
                   <div className="flex items-center gap-2">
-                    <div className="w-16 h-1.5 bg-black/30 rounded-full overflow-hidden">
+                    <div className="w-16 h-1.5 bg-surface-soft/70 rounded-full overflow-hidden">
                       <div
                         className="h-full rounded-full"
                         style={{ width: `${(count / pairs.length) * 100}%`, background: r.color }}
                       />
                     </div>
-                    <span className="text-white font-bold text-xs w-4">{count}</span>
+                    <span className="text-ink font-bold text-xs w-4">{count}</span>
                   </div>
                 </div>
               );
@@ -665,13 +665,13 @@ export default function PairsStatusTable() {
           </div>
 
           {/* مؤشر عام */}
-          <div className="mt-4 pt-4 border-t border-white/10">
+          <div className="mt-4 pt-4 border-t border-outline">
             <div className="text-center">
-              <div className="text-gray-400 text-xs mb-1">توجه السوق العام</div>
+              <div className="text-muted text-xs mb-1">توجه السوق العام</div>
               <div className={`text-2xl font-black ${
-                buyCount > sellCount + 2 ? 'text-emerald-400' :
-                sellCount > buyCount + 2 ? 'text-red-400' :
-                'text-yellow-400'
+                buyCount > sellCount + 2 ? 'text-emerald-700' :
+                sellCount > buyCount + 2 ? 'text-red-700' :
+                'text-yellow-700'
               }`}>
                 {buyCount > sellCount + 2 ? '📈 صاعد' :
                  sellCount > buyCount + 2 ? '📉 هابط' :
@@ -683,17 +683,17 @@ export default function PairsStatusTable() {
       </div>
 
       {/* ═══ تفسير الأعمدة ═══════════════════════════════════════ */}
-      <div className="bg-white/3 rounded-2xl p-5 border border-white/10">
-        <h3 className="text-white font-bold mb-4">📖 دليل قراءة الجدول</h3>
+      <div className="bg-white rounded-2xl p-5 border border-outline">
+        <h3 className="text-ink font-bold mb-4">📖 دليل قراءة الجدول</h3>
         <div className="grid md:grid-cols-3 gap-4 text-sm">
           {[
             { col: '🔍 حالة البيئة (FSM)', desc: 'نظام الكشف عن حالة السوق: اتجاه قوي، هادئ، نطاق، أو فوضى. يحدد ما إذا كان التداول مسموحاً به.' },
             { col: '📉 نسبة البيع / 📈 نسبة الشراء', desc: 'نسبة أصوات مجلس التصويت (5 مؤشرات). كل مؤشر يصوت BUY/SELL/NEUTRAL ثم نحسب النسب المئوية.' },
             { col: '🤖 قرار الوكلاء', desc: 'القرار النهائي: يحتاج ≥60% أصوات + موافقة Heiken Ashi + الـ Regime مناسب + ثقة ≥65%.' },
           ].map((item, i) => (
-            <div key={i} className="bg-black/30 rounded-xl p-4">
-              <div className="text-purple-400 font-bold mb-2">{item.col}</div>
-              <div className="text-gray-400 text-xs leading-relaxed">{item.desc}</div>
+            <div key={i} className="bg-surface-soft/70 rounded-xl p-4">
+              <div className="text-purple-700 font-bold mb-2">{item.col}</div>
+              <div className="text-muted text-xs leading-relaxed">{item.desc}</div>
             </div>
           ))}
         </div>
@@ -703,7 +703,7 @@ export default function PairsStatusTable() {
           {REGIMES.map(r => (
             <div key={r.key} className="flex items-center gap-1.5 text-xs">
               <div className="w-3 h-3 rounded" style={{ background: r.color }} />
-              <span className="text-gray-400">{r.label}</span>
+              <span className="text-muted">{r.label}</span>
             </div>
           ))}
         </div>

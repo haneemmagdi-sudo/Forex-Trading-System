@@ -144,8 +144,8 @@ export default function SubscriptionPage() {
 
   if (loading) {
     return (
-      <div className="flex h-60 items-center justify-center text-slate-400">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+      <div className="flex h-60 items-center justify-center text-muted">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
       </div>
     )
   }
@@ -154,28 +154,28 @@ export default function SubscriptionPage() {
     <div className="mx-auto max-w-5xl space-y-12">
       
       {/* Current Subscription Status */}
-      <div className="rounded-3xl border border-slate-800 bg-[#0c0f1d]/40 p-8 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="rounded-3xl border border-outline bg-white p-8 backdrop-blur-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-5">
-          <div className="h-14 w-14 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-2xl flex items-center justify-center text-2xl">
+          <div className="h-14 w-14 bg-blue-500/10 text-blue-700 border border-blue-500/20 rounded-2xl flex items-center justify-center text-2xl">
             👑
           </div>
           <div className="space-y-1 text-right">
-            <h2 className="text-xl font-bold text-slate-100">اشتراكك الحالي</h2>
-            <p className="text-sm text-slate-400">
-              أنت مشترك حالياً في: <span className="font-extrabold text-blue-400">{getPlanName(subStatus?.plan)}</span>
+            <h2 className="text-xl font-bold text-ink">اشتراكك الحالي</h2>
+            <p className="text-sm text-muted">
+              أنت مشترك حالياً في: <span className="font-extrabold text-blue-700">{getPlanName(subStatus?.plan)}</span>
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-6 items-center text-right md:border-r md:border-slate-800 md:pr-8">
+        <div className="flex flex-wrap gap-6 items-center text-right md:border-r md:border-outline md:pr-8">
           <div>
-            <span className="text-xs text-slate-500">حالة الاشتراك</span>
-            <div className="text-sm font-bold text-slate-200 mt-0.5">{getStatusLabel(subStatus?.status)}</div>
+            <span className="text-xs text-muted">حالة الاشتراك</span>
+            <div className="text-sm font-bold text-ink mt-0.5">{getStatusLabel(subStatus?.status)}</div>
           </div>
           {subStatus?.plan === 'trial' && subStatus?.isActive && (
             <div>
-              <span className="text-xs text-slate-500">الأيام المتبقية للتجربة</span>
-              <div className="text-sm font-bold text-emerald-400 mt-0.5">{subStatus?.trialDaysLeft} أيام (حتى {subStatus?.trialEnd})</div>
+              <span className="text-xs text-muted">الأيام المتبقية للتجربة</span>
+              <div className="text-sm font-bold text-emerald-700 mt-0.5">{subStatus?.trialDaysLeft} أيام (حتى {subStatus?.trialEnd})</div>
             </div>
           )}
         </div>
@@ -184,8 +184,8 @@ export default function SubscriptionPage() {
       {/* Stripe Payment Option */}
       <div>
         <div className="mb-6 text-center md:text-right">
-          <h2 className="text-xl font-bold text-slate-100">ترقية الاشتراك والدفع الإلكتروني</h2>
-          <p className="text-sm text-slate-500">اختر الخطة المناسبة لك وادفع بأمان عبر Stripe بالفيزا أو كرت الدفع المباشر.</p>
+          <h2 className="text-xl font-bold text-ink">ترقية الاشتراك والدفع الإلكتروني</h2>
+          <p className="text-sm text-muted">اختر الخطة المناسبة لك وادفع بأمان عبر Stripe بالفيزا أو كرت الدفع المباشر.</p>
         </div>
         <PricingCards currentPlan={subStatus?.plan} />
       </div>
@@ -194,33 +194,33 @@ export default function SubscriptionPage() {
       <div className="grid gap-8 md:grid-cols-5">
         
         {/* Manual Payment Form */}
-        <div className="md:col-span-3 rounded-3xl border border-slate-800 bg-[#0c0f1d]/20 p-8 space-y-6">
+        <div className="md:col-span-3 rounded-3xl border border-outline bg-white p-8 space-y-6">
           <div>
-            <h3 className="text-lg font-bold text-slate-200">تحويل يدوي (المصريين داخل مصر)</h3>
-            <p className="text-xs text-slate-500 mt-1">تسهيلاً على مستخدمينا في مصر، نوفر التحويل المباشر عبر فودافون كاش أو إنستا باي.</p>
+            <h3 className="text-lg font-bold text-ink">تحويل يدوي (المصريين داخل مصر)</h3>
+            <p className="text-xs text-muted mt-1">تسهيلاً على مستخدمينا في مصر، نوفر التحويل المباشر عبر فودافون كاش أو إنستا باي.</p>
           </div>
 
           {/* Payment Account Details */}
           <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 space-y-2 text-right">
-              <div className="flex items-center gap-2 text-rose-400">
+            <div className="rounded-2xl border border-outline bg-white p-4 space-y-2 text-right">
+              <div className="flex items-center gap-2 text-rose-700">
                 <PhoneCall className="h-4 w-4" />
                 <span className="text-xs font-bold">فودافون كاش (Vodafone Cash)</span>
               </div>
-              <p className="text-lg font-black text-slate-100 font-mono">01012345678</p>
-              <p className="text-[10px] text-slate-500 leading-relaxed">
+              <p className="text-lg font-black text-ink font-mono">01012345678</p>
+              <p className="text-[10px] text-muted leading-relaxed">
                 الشهري: 1,500 جنيه مصري<br />
                 السنوي: 10,000 جنيه مصري
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/40 p-4 space-y-2 text-right">
-              <div className="flex items-center gap-2 text-emerald-400">
+            <div className="rounded-2xl border border-outline bg-white p-4 space-y-2 text-right">
+              <div className="flex items-center gap-2 text-emerald-700">
                 <Landmark className="h-4 w-4" />
                 <span className="text-xs font-bold">إنستا باي (InstaPay)</span>
               </div>
-              <p className="text-sm font-black text-slate-100 font-mono text-left select-all">quantum@instapay</p>
-              <p className="text-[10px] text-slate-500 leading-relaxed">
+              <p className="text-sm font-black text-ink font-mono text-left select-all">quantum@instapay</p>
+              <p className="text-[10px] text-muted leading-relaxed">
                 الشهري: 1,500 جنيه مصري<br />
                 السنوي: 10,000 جنيه مصري
               </p>
@@ -230,11 +230,11 @@ export default function SubscriptionPage() {
           <form onSubmit={handleManualSubmit} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1 text-right">
-                <label className="text-xs font-semibold text-slate-400">طريقة التحويل المستخدمة</label>
+                <label className="text-xs font-semibold text-muted">طريقة التحويل المستخدمة</label>
                 <select
                   value={method}
                   onChange={e => setMethod(e.target.value as any)}
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 outline-none focus:border-blue-500/50"
+                  className="w-full rounded-xl border border-outline bg-white p-3 text-sm text-ink outline-none focus:border-blue-500/50"
                 >
                   <option value="vodafone_cash">فودافون كاش</option>
                   <option value="instapay">إنستا باي</option>
@@ -242,11 +242,11 @@ export default function SubscriptionPage() {
               </div>
 
               <div className="space-y-1 text-right">
-                <label className="text-xs font-semibold text-slate-400">الخطة المطلوبة</label>
+                <label className="text-xs font-semibold text-muted">الخطة المطلوبة</label>
                 <select
                   value={plan}
                   onChange={e => setPlan(e.target.value as any)}
-                  className="w-full rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 outline-none focus:border-blue-500/50"
+                  className="w-full rounded-xl border border-outline bg-white p-3 text-sm text-ink outline-none focus:border-blue-500/50"
                 >
                   <option value="monthly">الخطة الشهرية (1,500 EGP)</option>
                   <option value="yearly">الخطة السنوية (10,000 EGP)</option>
@@ -255,24 +255,24 @@ export default function SubscriptionPage() {
             </div>
 
             <div className="space-y-1 text-right">
-              <label className="text-xs font-semibold text-slate-400">رقم التحويل أو الكود المرجعي للعملية</label>
+              <label className="text-xs font-semibold text-muted">رقم التحويل أو الكود المرجعي للعملية</label>
               <input
                 type="text"
                 required
                 value={transferRef}
                 onChange={e => setTransferRef(e.target.value)}
                 placeholder="أدخل الرقم الذي قمت بالتحويل منه أو رقم العملية"
-                className="w-full rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm text-slate-200 outline-none focus:border-blue-500/50"
+                className="w-full rounded-xl border border-outline bg-white p-3 text-sm text-ink outline-none focus:border-blue-500/50"
               />
             </div>
 
-            {formError && <p className="text-xs font-semibold text-rose-400">{formError}</p>}
-            {formSuccess && <p className="text-xs font-semibold text-emerald-400">تم إرسال طلب الدفع اليدوي بنجاح. سيقوم المسؤول بمراجعة التحويل وتفعيل اشتراكك خلال 24 ساعة.</p>}
+            {formError && <p className="text-xs font-semibold text-rose-700">{formError}</p>}
+            {formSuccess && <p className="text-xs font-semibold text-emerald-700">تم إرسال طلب الدفع اليدوي بنجاح. سيقوم المسؤول بمراجعة التحويل وتفعيل اشتراكك خلال 24 ساعة.</p>}
 
             <button
               type="submit"
               disabled={formLoading}
-              className="w-full rounded-xl border border-slate-700 bg-slate-800 px-6 py-3.5 text-sm font-bold text-slate-200 hover:bg-slate-700 transition-all duration-300 flex items-center justify-center gap-2"
+              className="w-full rounded-xl border border-outline bg-white px-6 py-3.5 text-sm font-bold text-ink hover:bg-surface-soft transition-all duration-300 flex items-center justify-center gap-2"
             >
               {formLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               تأكيد التحويل وإرسال الطلب
@@ -281,41 +281,41 @@ export default function SubscriptionPage() {
         </div>
 
         {/* Manual Payment History */}
-        <div className="md:col-span-2 rounded-3xl border border-slate-800 bg-slate-900/10 p-8 space-y-6">
+        <div className="md:col-span-2 rounded-3xl border border-outline bg-white p-8 space-y-6">
           <div className="flex items-center gap-2.5">
-            <History className="h-5 w-5 text-slate-400" />
-            <h3 className="font-bold text-slate-200">سجل الدفع اليدوي</h3>
+            <History className="h-5 w-5 text-muted" />
+            <h3 className="font-bold text-ink">سجل الدفع اليدوي</h3>
           </div>
 
           {manualHistory.length === 0 ? (
-            <p className="text-xs text-slate-500 leading-relaxed text-center py-10">
+            <p className="text-xs text-muted leading-relaxed text-center py-10">
               لا توجد طلبات دفع يدوية سابقة.
             </p>
           ) : (
             <div className="space-y-3 max-h-80 overflow-y-auto">
               {manualHistory.map(pay => (
-                <div key={pay.id} className="rounded-xl border border-slate-800 bg-slate-950/40 p-4 space-y-2 text-right">
+                <div key={pay.id} className="rounded-xl border border-outline bg-white p-4 space-y-2 text-right">
                   <div className="flex justify-between items-center">
-                    <span className="text-[10px] text-slate-500">{new Date(pay.created_at).toLocaleDateString('ar-EG')}</span>
+                    <span className="text-[10px] text-muted">{new Date(pay.created_at).toLocaleDateString('ar-EG')}</span>
                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded ${
                       pay.status === 'pending'
-                        ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20'
+                        ? 'bg-amber-500/10 text-amber-700 border border-amber-500/20'
                         : pay.status === 'approved'
-                        ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
-                        : 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                        ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20'
+                        : 'bg-rose-500/10 text-rose-700 border border-rose-500/20'
                     }`}>
                       {getStatusLabel(pay.status)}
                     </span>
                   </div>
-                  <div className="text-xs font-bold text-slate-300">
+                  <div className="text-xs font-bold text-ink">
                     {pay.method === 'vodafone_cash' ? 'فودافون كاش' : 'إنستا باي'} - {pay.plan === 'monthly' ? 'شهر' : 'سنة'}
                   </div>
-                  <div className="text-[10px] font-mono text-slate-500">
+                  <div className="text-[10px] font-mono text-muted">
                     المرجع: {pay.transfer_ref}<br />
                     المبلغ: {pay.amount} EGP
                   </div>
                   {pay.admin_note && (
-                    <div className="text-[10px] border-t border-slate-800 pt-1.5 text-slate-400">
+                    <div className="text-[10px] border-t border-outline pt-1.5 text-muted">
                       ملاحظة الأدمن: {pay.admin_note}
                     </div>
                   )}

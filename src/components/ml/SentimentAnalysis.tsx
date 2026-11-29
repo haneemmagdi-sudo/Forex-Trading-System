@@ -67,7 +67,7 @@ function SentimentGauge({ score }: { score: number }) {
   const pct = Math.max(0, Math.min(1, score));
   const angle = -135 + pct * 270;
 
-  const color = pct > 0.65 ? '#10b981' : pct > 0.40 ? '#f59e0b' : '#ef4444';
+  const color = pct > 0.65 ? '#00c758' : pct > 0.40 ? '#edb200' : '#fb2c36';
 
   return (
     <div className="flex flex-col items-center">
@@ -96,7 +96,7 @@ function SentimentGauge({ score }: { score: number }) {
       </svg>
       <div className="text-center -mt-2">
         <div className="text-3xl font-black" style={{ color }}>{(pct * 100).toFixed(0)}%</div>
-        <div className="text-gray-400 text-sm">{pct > 0.65 ? 'تفاؤل 🟢' : pct > 0.4 ? 'محايد 🟡' : 'تشاؤم 🔴'}</div>
+        <div className="text-muted text-sm">{pct > 0.65 ? 'تفاؤل 🟢' : pct > 0.4 ? 'محايد 🟡' : 'تشاؤم 🔴'}</div>
       </div>
     </div>
   );
@@ -229,31 +229,31 @@ export default function SentimentAnalysis() {
   ] as const;
 
   const impactColor = (imp: string) =>
-    imp === 'HIGH' ? 'text-red-400 bg-red-500/20' :
-    imp === 'MEDIUM' ? 'text-yellow-400 bg-yellow-500/20' :
-    'text-gray-400 bg-gray-500/20';
+    imp === 'HIGH' ? 'text-red-700 bg-red-500/20' :
+    imp === 'MEDIUM' ? 'text-yellow-700 bg-yellow-500/20' :
+    'text-muted bg-gray-500/20';
 
   return (
     <div className="space-y-6" dir="rtl">
 
       {/* Hero */}
-      <div className="bg-gradient-to-br from-cyan-600/20 via-teal-600/20 to-emerald-600/20 rounded-3xl p-8 border border-cyan-400/30 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-orange-600/20 via-orange-600/20 to-emerald-600/20 rounded-3xl p-8 border border-cyan-400/30 relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(6,182,212,0.1),transparent)] pointer-events-none" />
         <div className="relative">
-          <h2 className="text-4xl font-black text-white mb-3">🧠 تحليل المشاعر (Sentiment Analysis)</h2>
-          <p className="text-cyan-200 text-lg mb-6">
+          <h2 className="text-4xl font-black text-ink mb-3">🧠 تحليل المشاعر (Sentiment Analysis)</h2>
+          <p className="text-cyan-700 text-lg mb-6">
             NLP + أخبار السوق + وسائل التواصل = فهم شامل لنفسية المتداولين
           </p>
 
           {/* Main Metrics */}
           <div className="grid md:grid-cols-3 gap-6">
-            <div className="bg-black/30 rounded-2xl p-5 text-center flex flex-col items-center">
-              <div className="text-gray-400 text-sm mb-3">مؤشر المشاعر الكلي</div>
+            <div className="bg-surface-soft/70 rounded-2xl p-5 text-center flex flex-col items-center">
+              <div className="text-muted text-sm mb-3">مؤشر المشاعر الكلي</div>
               <SentimentGauge score={s.overallSentiment} />
             </div>
 
-            <div className="bg-black/30 rounded-2xl p-5">
-              <div className="text-gray-400 text-sm mb-3">توزيع المشاعر</div>
+            <div className="bg-surface-soft/70 rounded-2xl p-5">
+              <div className="text-muted text-sm mb-3">توزيع المشاعر</div>
               {[
                 { label: 'إيجابي (Bullish)', pct: Math.round(s.overallSentiment * 100), color: 'bg-emerald-500' },
                 { label: 'محايد (Neutral)', pct: 18, color: 'bg-yellow-500' },
@@ -261,10 +261,10 @@ export default function SentimentAnalysis() {
               ].map((item, i) => (
                 <div key={i} className="mb-3">
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-gray-400">{item.label}</span>
-                    <span className="text-white font-bold">{Math.max(0, item.pct)}%</span>
+                    <span className="text-muted">{item.label}</span>
+                    <span className="text-ink font-bold">{Math.max(0, item.pct)}%</span>
                   </div>
-                  <div className="h-2 bg-black/40 rounded-full overflow-hidden">
+                  <div className="h-2 bg-surface-soft/85 rounded-full overflow-hidden">
                     <div className={`h-full ${item.color} rounded-full transition-all duration-700`}
                       style={{ width: `${Math.max(0, item.pct)}%` }} />
                   </div>
@@ -278,18 +278,18 @@ export default function SentimentAnalysis() {
                 ? 'bg-emerald-500/10 border-emerald-400/50'
                 : 'bg-red-500/10 border-red-400/50'
             }`}>
-              <div className="text-gray-400 text-sm mb-2">🤖 تنبؤ نموذج Sentiment</div>
-              <div className={`text-4xl font-black mb-2 ${s.mlPrediction.direction === 'BUY' ? 'text-emerald-400' : 'text-red-400'}`}>
+              <div className="text-muted text-sm mb-2">🤖 تنبؤ نموذج Sentiment</div>
+              <div className={`text-4xl font-black mb-2 ${s.mlPrediction.direction === 'BUY' ? 'text-emerald-700' : 'text-red-700'}`}>
                 {s.mlPrediction.direction}
               </div>
-              <div className="h-2 bg-black/30 rounded-full overflow-hidden mb-2">
+              <div className="h-2 bg-surface-soft/70 rounded-full overflow-hidden mb-2">
                 <div
                   className={`h-full rounded-full transition-all duration-700 ${s.mlPrediction.direction === 'BUY' ? 'bg-emerald-500' : 'bg-red-500'}`}
                   style={{ width: `${s.mlPrediction.confidence}%` }}
                 />
               </div>
-              <div className="text-gray-400 text-xs">ثقة: {s.mlPrediction.confidence}%</div>
-              <div className="mt-3 text-gray-300 text-xs leading-relaxed">{s.mlPrediction.reasoning}</div>
+              <div className="text-muted text-xs">ثقة: {s.mlPrediction.confidence}%</div>
+              <div className="mt-3 text-ink text-xs leading-relaxed">{s.mlPrediction.reasoning}</div>
             </div>
           </div>
         </div>
@@ -303,8 +303,8 @@ export default function SentimentAnalysis() {
             onClick={() => setActiveTab(tab.id)}
             className={`flex-shrink-0 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${
               activeTab === tab.id
-                ? 'bg-cyan-500/30 text-cyan-300 border border-cyan-400/50'
-                : 'bg-white/5 text-gray-400 border border-white/10 hover:text-white'
+                ? 'bg-cyan-500/30 text-cyan-700 border border-cyan-400/50'
+                : 'bg-white text-muted border border-outline hover:text-ink'
             }`}
           >
             {tab.label}
@@ -315,36 +315,36 @@ export default function SentimentAnalysis() {
       {/* ── News Tab ── */}
       {activeTab === 'news' && (
         <div className="space-y-3">
-          <h3 className="text-lg font-bold text-white">📰 تدفق الأخبار (Real-time NLP)</h3>
+          <h3 className="text-lg font-bold text-ink">📰 تدفق الأخبار (Real-time NLP)</h3>
           {s.newsFeed.map((news, i) => {
             const sentPct = news.sentiment * 100;
-            const sentColor = news.sentiment > 0.6 ? 'text-emerald-400' : news.sentiment > 0.4 ? 'text-yellow-400' : 'text-red-400';
+            const sentColor = news.sentiment > 0.6 ? 'text-emerald-700' : news.sentiment > 0.4 ? 'text-yellow-700' : 'text-red-700';
             const sentBg = news.sentiment > 0.6 ? 'border-r-emerald-400' : news.sentiment > 0.4 ? 'border-r-yellow-400' : 'border-r-red-400';
 
             return (
-              <div key={i} className={`bg-white/5 rounded-2xl p-5 border border-white/10 border-r-4 ${sentBg} hover:bg-white/8 transition-all`}>
+              <div key={i} className={`bg-white rounded-2xl p-5 border border-outline border-r-4 ${sentBg} hover:bg-white transition-all`}>
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
-                    <div className="text-white font-semibold mb-1">{news.title}</div>
+                    <div className="text-ink font-semibold mb-1">{news.title}</div>
                     <div className="flex items-center gap-3 text-xs">
-                      <span className="text-gray-500">{news.time}</span>
-                      <span className="text-gray-600">•</span>
-                      <span className="text-gray-500">{news.source}</span>
+                      <span className="text-muted">{news.time}</span>
+                      <span className="text-faint">•</span>
+                      <span className="text-muted">{news.source}</span>
                       {news.url && (
                         <>
-                          <span className="text-gray-600">•</span>
+                          <span className="text-faint">•</span>
                           <a
                             href={news.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-cyan-400 hover:text-cyan-300 hover:underline transition-all inline-flex items-center gap-0.5"
+                            className="text-cyan-700 hover:text-cyan-700 hover:underline transition-all inline-flex items-center gap-0.5"
                           >
                             رابط الخبر 🔗
                           </a>
                         </>
                       )}
-                      <span className="text-gray-600">•</span>
-                      <span className="text-purple-400 font-bold">{news.currency}</span>
+                      <span className="text-faint">•</span>
+                      <span className="text-purple-700 font-bold">{news.currency}</span>
                       <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${impactColor(news.impact)}`}>
                         {news.impact}
                       </span>
@@ -354,17 +354,17 @@ export default function SentimentAnalysis() {
                     <div className={`text-2xl font-black ${sentColor}`}>
                       {sentPct.toFixed(0)}%
                     </div>
-                    <div className={`text-xs font-bold ${news.direction === 'BULLISH' ? 'text-emerald-400' : 'text-red-400'}`}>
+                    <div className={`text-xs font-bold ${news.direction === 'BULLISH' ? 'text-emerald-700' : 'text-red-700'}`}>
                       {news.direction}
                     </div>
                   </div>
                 </div>
-                <div className="mt-3 h-1.5 bg-black/30 rounded-full overflow-hidden">
+                <div className="mt-3 h-1.5 bg-surface-soft/70 rounded-full overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all"
                     style={{
                       width: `${sentPct}%`,
-                      background: news.sentiment > 0.6 ? '#10b981' : news.sentiment > 0.4 ? '#f59e0b' : '#ef4444'
+                      background: news.sentiment > 0.6 ? '#00c758' : news.sentiment > 0.4 ? '#edb200' : '#fb2c36'
                     }}
                   />
                 </div>
@@ -377,42 +377,42 @@ export default function SentimentAnalysis() {
       {/* ── Social Media Tab ── */}
       {activeTab === 'social' && (
         <div className="space-y-4">
-          <h3 className="text-lg font-bold text-white">📱 تحليل وسائل التواصل الاجتماعي</h3>
+          <h3 className="text-lg font-bold text-ink">📱 تحليل وسائل التواصل الاجتماعي</h3>
           <div className="grid md:grid-cols-2 gap-4">
             {s.socialBuzz.map((platform, i) => (
-              <div key={i} className="bg-white/5 rounded-2xl p-5 border border-white/10">
+              <div key={i} className="bg-white rounded-2xl p-5 border border-outline">
                 <div className="flex items-center gap-3 mb-4">
                   <span className="text-3xl">{platform.icon}</span>
                   <div>
-                    <div className="text-white font-bold">{platform.platform}</div>
-                    <div className="text-gray-500 text-xs">{platform.mentions.toLocaleString()} إشارة</div>
+                    <div className="text-ink font-bold">{platform.platform}</div>
+                    <div className="text-muted text-xs">{platform.mentions.toLocaleString()} إشارة</div>
                   </div>
                 </div>
                 <div className="space-y-2">
                   <div>
                     <div className="flex justify-between text-xs mb-1">
-                      <span className="text-emerald-400">🟢 Bullish</span>
-                      <span className="text-emerald-400 font-bold">{platform.bullish}%</span>
+                      <span className="text-emerald-700">🟢 Bullish</span>
+                      <span className="text-emerald-700 font-bold">{platform.bullish}%</span>
                     </div>
-                    <div className="h-3 bg-black/30 rounded-full overflow-hidden">
+                    <div className="h-3 bg-surface-soft/70 rounded-full overflow-hidden">
                       <div className="h-full bg-emerald-500 rounded-full" style={{ width: `${platform.bullish}%` }} />
                     </div>
                   </div>
                   <div>
                     <div className="flex justify-between text-xs mb-1">
-                      <span className="text-gray-500">⚪ Neutral</span>
-                      <span className="text-gray-500 font-bold">{100 - platform.bullish - platform.bearish}%</span>
+                      <span className="text-muted">⚪ Neutral</span>
+                      <span className="text-muted font-bold">{100 - platform.bullish - platform.bearish}%</span>
                     </div>
-                    <div className="h-3 bg-black/30 rounded-full overflow-hidden">
+                    <div className="h-3 bg-surface-soft/70 rounded-full overflow-hidden">
                       <div className="h-full bg-gray-500 rounded-full" style={{ width: `${100 - platform.bullish - platform.bearish}%` }} />
                     </div>
                   </div>
                   <div>
                     <div className="flex justify-between text-xs mb-1">
-                      <span className="text-red-400">🔴 Bearish</span>
-                      <span className="text-red-400 font-bold">{platform.bearish}%</span>
+                      <span className="text-red-700">🔴 Bearish</span>
+                      <span className="text-red-700 font-bold">{platform.bearish}%</span>
                     </div>
-                    <div className="h-3 bg-black/30 rounded-full overflow-hidden">
+                    <div className="h-3 bg-surface-soft/70 rounded-full overflow-hidden">
                       <div className="h-full bg-red-500 rounded-full" style={{ width: `${platform.bearish}%` }} />
                     </div>
                   </div>
@@ -426,11 +426,11 @@ export default function SentimentAnalysis() {
       {/* ── Economic Calendar Tab ── */}
       {activeTab === 'calendar' && (
         <div className="space-y-4">
-          <h3 className="text-lg font-bold text-white">📅 التقويم الاقتصادي اليوم</h3>
+          <h3 className="text-lg font-bold text-ink">📅 التقويم الاقتصادي اليوم</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="text-gray-500 text-xs border-b border-white/10">
+                <tr className="text-muted text-xs border-b border-outline">
                   <th className="pb-3 text-right">الوقت</th>
                   <th className="pb-3 text-right">الحدث</th>
                   <th className="pb-3 text-center">الأهمية</th>
@@ -440,29 +440,29 @@ export default function SentimentAnalysis() {
                   <th className="pb-3 text-center">التأثير</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-outline">
                 {s.economicCalendar.map((event, i) => (
-                  <tr key={i} className={`hover:bg-white/3 transition-all ${event.actual !== '—' ? 'bg-white/2' : ''}`}>
-                    <td className="py-3 text-white font-mono">{event.time}</td>
+                  <tr key={i} className={`hover:bg-white transition-all ${event.actual !== '—' ? 'bg-white' : ''}`}>
+                    <td className="py-3 text-ink font-mono">{event.time}</td>
                     <td className="py-3">
-                      <div className="text-white font-semibold">{event.event}</div>
+                      <div className="text-ink font-semibold">{event.event}</div>
                     </td>
                     <td className="py-3 text-center">
                       <span className={`px-2 py-1 rounded-full text-xs font-bold ${impactColor(event.importance)}`}>
                         {event.importance}
                       </span>
                     </td>
-                    <td className="py-3 text-center text-gray-400 font-mono">{event.forecast}</td>
-                    <td className="py-3 text-center text-gray-500 font-mono">{event.previous}</td>
+                    <td className="py-3 text-center text-muted font-mono">{event.forecast}</td>
+                    <td className="py-3 text-center text-muted font-mono">{event.previous}</td>
                     <td className="py-3 text-center font-mono font-bold">
-                      <span className={event.actual === '—' ? 'text-gray-600' : 'text-white'}>
+                      <span className={event.actual === '—' ? 'text-faint' : 'text-ink'}>
                         {event.actual}
                       </span>
                     </td>
                     <td className="py-3 text-center">
                       <span className={`text-xs font-bold ${
-                        event.impact === 'BULLISH' ? 'text-emerald-400' :
-                        event.impact === 'BEARISH' ? 'text-red-400' : 'text-gray-500'
+                        event.impact === 'BULLISH' ? 'text-emerald-700' :
+                        event.impact === 'BEARISH' ? 'text-red-700' : 'text-muted'
                       }`}>
                         {event.impact === 'BULLISH' ? '📈 صاعد' :
                          event.impact === 'BEARISH' ? '📉 هابط' : '⏳ منتظر'}
@@ -479,8 +479,8 @@ export default function SentimentAnalysis() {
       {/* ── Currency Pairs Tab ── */}
       {activeTab === 'pairs' && (
         <div className="space-y-4">
-          <h3 className="text-lg font-bold text-white">💱 مشاعر أزواج العملات (مقارنة نسبية)</h3>
-          <p className="text-xs text-gray-400 mb-4">
+          <h3 className="text-lg font-bold text-ink">💱 مشاعر أزواج العملات (مقارنة نسبية)</h3>
+          <p className="text-xs text-muted mb-4">
             يتم حساب مشاعر الأزواج استناداً إلى فارق المشاعر النسبي بين العملة الأساسية وعملة المقابلة المستخلصة من الأخبار الحية.
           </p>
           <div className="grid md:grid-cols-2 gap-4">
@@ -506,8 +506,8 @@ export default function SentimentAnalysis() {
                             pairScore >= 0.45 ? 'محايد (Neutral)' :
                             pairScore >= 0.35 ? 'بيع (Bearish)' : 'بيع قوي (Bearish)';
                             
-              const sentColor = pairScore > 0.55 ? 'text-emerald-400' :
-                                pairScore >= 0.45 ? 'text-yellow-400' : 'text-red-400';
+              const sentColor = pairScore > 0.55 ? 'text-emerald-700' :
+                                pairScore >= 0.45 ? 'text-yellow-700' : 'text-red-700';
                                 
               const bg = pairScore > 0.55 ? 'bg-emerald-500' :
                          pairScore >= 0.45 ? 'bg-yellow-500' : 'bg-red-500';
@@ -515,28 +515,28 @@ export default function SentimentAnalysis() {
               const totalSignals = baseData.trades + quoteData.trades;
 
               return (
-                <div key={pair.id} className="bg-white/5 rounded-2xl p-5 border border-white/10 flex flex-col justify-between hover:bg-white/8 transition-all">
+                <div key={pair.id} className="bg-white rounded-2xl p-5 border border-outline flex flex-col justify-between hover:bg-white transition-all">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-3">
                       <div className="w-12 h-10 bg-gradient-to-br from-cyan-500 to-emerald-500 rounded-xl flex items-center justify-center font-black text-white text-xs">
                         {pair.name}
                       </div>
                       <div>
-                        <div className="text-white font-bold">{pair.name}</div>
-                        <div className="text-gray-500 text-[10px]">{pair.desc} • {totalSignals} مؤشر مشاعر</div>
+                        <div className="text-ink font-bold">{pair.name}</div>
+                        <div className="text-muted text-[10px]">{pair.desc} • {totalSignals} مؤشر مشاعر</div>
                       </div>
                     </div>
                     <div className={`text-2xl font-black ${sentColor}`}>
                       {(pairScore * 100).toFixed(0)}%
                     </div>
                   </div>
-                  <div className="h-3 bg-black/30 rounded-full overflow-hidden">
+                  <div className="h-3 bg-surface-soft/70 rounded-full overflow-hidden">
                     <div className={`h-full ${bg} rounded-full transition-all duration-700`}
                       style={{ width: `${pairScore * 100}%` }} />
                   </div>
                   <div className="flex justify-between items-center mt-2">
                     <div className={`text-xs font-bold ${sentColor}`}>{label}</div>
-                    <div className="text-[10px] text-gray-500">
+                    <div className="text-[10px] text-muted">
                       {base}: {(baseData.score*100).toFixed(0)}% | {quote}: {(quoteData.score*100).toFixed(0)}%
                     </div>
                   </div>
@@ -548,18 +548,18 @@ export default function SentimentAnalysis() {
       )}
 
       {/* NLP Methodology */}
-      <div className="bg-gradient-to-br from-teal-500/10 to-cyan-500/10 rounded-3xl p-6 border border-teal-400/30">
-        <h3 className="text-lg font-bold text-white mb-4">🔬 منهجية التحليل اللغوي (NLP)</h3>
+      <div className="bg-gradient-to-br from-orange-500/10 to-orange-500/10 rounded-3xl p-6 border border-teal-400/30">
+        <h3 className="text-lg font-bold text-ink mb-4">🔬 منهجية التحليل اللغوي (NLP)</h3>
         <div className="grid md:grid-cols-3 gap-4 text-sm">
           {[
             { icon: '📡', title: 'جمع البيانات', desc: 'RSS feeds من Reuters, Bloomberg, CNBC + Twitter API + Reddit مباشرة' },
             { icon: '🧹', title: 'معالجة النصوص', desc: 'Tokenization → Stemming → Stop words removal → TF-IDF Vectorization' },
             { icon: '🤖', title: 'نموذج BERT', desc: 'Transformer مُدرَّب على أخبار مالية بالعربية والإنجليزية للتصنيف' },
           ].map((item, i) => (
-            <div key={i} className="bg-black/30 rounded-xl p-4">
+            <div key={i} className="bg-surface-soft/70 rounded-xl p-4">
               <div className="text-3xl mb-2">{item.icon}</div>
-              <div className="text-white font-bold mb-1">{item.title}</div>
-              <div className="text-gray-400 text-xs">{item.desc}</div>
+              <div className="text-ink font-bold mb-1">{item.title}</div>
+              <div className="text-muted text-xs">{item.desc}</div>
             </div>
           ))}
         </div>

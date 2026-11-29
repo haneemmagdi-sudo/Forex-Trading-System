@@ -19,12 +19,12 @@ function useMLMetrics() {
     valAcc:    [49, 55, 60, 65, 68, 71, 73, 74, 75, 75.8],
     confMatrix: [[342, 78], [91, 289]],
     featureImportance: [
-      { name: 'RSI', importance: 0.28, color: '#10b981' },
-      { name: 'MACD', importance: 0.22, color: '#3b82f6' },
-      { name: 'EMA Trend', importance: 0.19, color: '#8b5cf6' },
-      { name: 'ADX', importance: 0.14, color: '#f59e0b' },
-      { name: 'ATR', importance: 0.11, color: '#ec4899' },
-      { name: 'Stoch', importance: 0.06, color: '#06b6d4' },
+      { name: 'RSI', importance: 0.28, color: '#00c758' },
+      { name: 'MACD', importance: 0.22, color: '#3080ff' },
+      { name: 'EMA Trend', importance: 0.19, color: '#fe6e00' },
+      { name: 'ADX', importance: 0.14, color: '#edb200' },
+      { name: 'ATR', importance: 0.11, color: '#ffb74d' },
+      { name: 'Stoch', importance: 0.06, color: '#3080ff' },
     ],
     predictions: [] as { time: string; actual: string; predicted: string; confidence: number; correct: boolean }[],
     currentPrediction: { direction: 'BUY', confidence: 81.4, regime: 'SLOW_TREND' },
@@ -82,14 +82,14 @@ function LossChart({ trainLoss, valLoss }: { trainLoss: number[]; valLoss: numbe
 
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="w-full">
-      <polyline points={toPoint(trainLoss)} fill="none" stroke="#8b5cf6" strokeWidth="2" strokeDasharray="none" />
-      <polyline points={toPoint(valLoss)}   fill="none" stroke="#06b6d4" strokeWidth="2" strokeDasharray="4,2" />
+      <polyline points={toPoint(trainLoss)} fill="none" stroke="#fe6e00" strokeWidth="2" strokeDasharray="none" />
+      <polyline points={toPoint(valLoss)}   fill="none" stroke="#3080ff" strokeWidth="2" strokeDasharray="4,2" />
       {[0, 5, 9].map(i => (
         <g key={i}>
           <circle cx={(i / 9) * (w - 20) + 10} cy={10 + ((maxV - trainLoss[i]) / range) * (h - 20)}
-            r="3" fill="#8b5cf6" />
+            r="3" fill="#fe6e00" />
           <circle cx={(i / 9) * (w - 20) + 10} cy={10 + ((maxV - valLoss[i]) / range) * (h - 20)}
-            r="3" fill="#06b6d4" />
+            r="3" fill="#3080ff" />
         </g>
       ))}
     </svg>
@@ -109,27 +109,27 @@ function ConfusionMatrix({ matrix }: { matrix: number[][] }) {
 
   return (
     <div className="space-y-2">
-      <div className="text-gray-400 text-xs text-center mb-3">التنبؤ ←</div>
+      <div className="text-muted text-xs text-center mb-3">التنبؤ ←</div>
       <div className="flex justify-center gap-1">
         <div className="w-12" />
-        {labels.map(l => <div key={l} className="w-20 text-center text-xs text-gray-400 font-bold">{l}</div>)}
+        {labels.map(l => <div key={l} className="w-20 text-center text-xs text-muted font-bold">{l}</div>)}
       </div>
       {matrix.map((row, ri) => (
         <div key={ri} className="flex items-center gap-1 justify-center">
-          <div className="w-12 text-xs text-gray-400 font-bold text-center">{labels[ri]}</div>
+          <div className="w-12 text-xs text-muted font-bold text-center">{labels[ri]}</div>
           {row.map((val, ci) => (
             <div
               key={ci}
-              className="w-20 h-16 rounded-xl flex flex-col items-center justify-center border border-white/10"
+              className="w-20 h-16 rounded-xl flex flex-col items-center justify-center border border-outline"
               style={{ background: colors[ri][ci] }}
             >
-              <div className="text-white font-black text-lg">{val}</div>
-              <div className="text-gray-400 text-xs">{((val / total) * 100).toFixed(1)}%</div>
+              <div className="text-ink font-black text-lg">{val}</div>
+              <div className="text-muted text-xs">{((val / total) * 100).toFixed(1)}%</div>
             </div>
           ))}
         </div>
       ))}
-      <div className="text-gray-400 text-xs text-center mt-1">↑ الفعلي</div>
+      <div className="text-muted text-xs text-center mt-1">↑ الفعلي</div>
     </div>
   );
 }
@@ -149,28 +149,28 @@ export default function MLDashboard() {
     setTimeout(() => setIsRetraining(false), 3000);
   };
 
-  const directionColor = ml.currentPrediction.direction === 'BUY' ? 'text-emerald-400' : 'text-red-400';
+  const directionColor = ml.currentPrediction.direction === 'BUY' ? 'text-emerald-700' : 'text-red-700';
   const directionBg = ml.currentPrediction.direction === 'BUY'
-    ? 'from-emerald-500/20 to-teal-500/20 border-emerald-400/30'
+    ? 'from-emerald-500/20 to-orange-500/20 border-emerald-400/30'
     : 'from-red-500/20 to-pink-500/20 border-red-400/30';
 
   return (
     <div className="space-y-6" dir="rtl">
 
       {/* Hero */}
-      <div className="bg-gradient-to-br from-blue-600/20 via-indigo-600/20 to-purple-600/20 rounded-3xl p-8 border border-blue-400/30 relative overflow-hidden">
+      <div className="bg-gradient-to-br from-orange-600/20 via-indigo-600/20 to-purple-600/20 rounded-3xl p-8 border border-blue-400/30 relative overflow-hidden">
         <div className="absolute top-0 left-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative">
           <div className="flex items-center justify-between flex-wrap gap-4 mb-4">
             <div>
-              <h2 className="text-4xl font-black text-white mb-2">🤖 لوحة التعلم الآلي</h2>
-              <p className="text-blue-200 text-lg">Random Forest + نظام التعلم المستمر</p>
+              <h2 className="text-4xl font-black text-ink mb-2">🤖 لوحة التعلم الآلي</h2>
+              <p className="text-blue-700 text-lg">Random Forest + نظام التعلم المستمر</p>
             </div>
             <div className="flex items-center gap-3">
               <div className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-bold ${
                 connected
-                  ? 'bg-emerald-500/20 border-emerald-400/30 text-emerald-400'
-                  : 'bg-yellow-500/20 border-yellow-400/30 text-yellow-400'
+                  ? 'bg-emerald-500/20 border-emerald-400/30 text-emerald-700'
+                  : 'bg-yellow-500/20 border-yellow-400/30 text-yellow-700'
               }`}>
                 <span className={`w-2 h-2 rounded-full animate-pulse ${connected ? 'bg-emerald-400' : 'bg-yellow-400'}`} />
                 {connected ? 'ML Agent متصل' : 'محاكاة'}
@@ -178,7 +178,7 @@ export default function MLDashboard() {
               <button
                 onClick={handleRetrain}
                 disabled={isRetraining}
-                className="px-5 py-2 bg-blue-500/20 border border-blue-400/50 text-blue-300 rounded-xl text-sm font-bold hover:bg-blue-500/30 transition-all disabled:opacity-50"
+                className="px-5 py-2 bg-blue-500/20 border border-blue-400/50 text-blue-700 rounded-xl text-sm font-bold hover:bg-blue-500/30 transition-all disabled:opacity-50"
               >
                 {isRetraining ? '⏳ يتدرب...' : '🔄 إعادة تدريب'}
               </button>
@@ -189,29 +189,29 @@ export default function MLDashboard() {
           <div className={`bg-gradient-to-br ${directionBg} rounded-2xl p-5 border`}>
             <div className="flex items-center justify-between flex-wrap gap-4">
               <div>
-                <div className="text-gray-400 text-sm mb-1">🤖 تنبؤ النموذج الحالي</div>
+                <div className="text-muted text-sm mb-1">🤖 تنبؤ النموذج الحالي</div>
                 <div className={`text-5xl font-black ${directionColor}`}>{ml.currentPrediction.direction}</div>
-                <div className="text-gray-400 text-sm mt-1">
-                  Regime: <span className="text-white">{ml.currentPrediction.regime.replace(/_/g, ' ')}</span>
+                <div className="text-muted text-sm mt-1">
+                  Regime: <span className="text-ink">{ml.currentPrediction.regime.replace(/_/g, ' ')}</span>
                 </div>
               </div>
               <div className="text-center">
-                <div className="text-gray-400 text-sm mb-1">الثقة</div>
-                <div className={`text-4xl font-black ${ml.currentPrediction.confidence > 75 ? 'text-emerald-400' : ml.currentPrediction.confidence > 60 ? 'text-yellow-400' : 'text-red-400'}`}>
+                <div className="text-muted text-sm mb-1">الثقة</div>
+                <div className={`text-4xl font-black ${ml.currentPrediction.confidence > 75 ? 'text-emerald-700' : ml.currentPrediction.confidence > 60 ? 'text-yellow-700' : 'text-red-700'}`}>
                   {ml.currentPrediction.confidence}%
                 </div>
-                <div className="text-gray-500 text-xs mt-1">
+                <div className="text-muted text-xs mt-1">
                   {ml.currentPrediction.confidence > 75 ? '✅ إشارة قوية' : ml.currentPrediction.confidence > 60 ? '⚠️ إشارة متوسطة' : '❌ إشارة ضعيفة'}
                 </div>
               </div>
               <div className="space-y-2">
-                <div className="text-gray-400 text-xs">مستوى الثقة</div>
-                <div className="w-40 h-3 bg-black/30 rounded-full overflow-hidden">
+                <div className="text-muted text-xs">مستوى الثقة</div>
+                <div className="w-40 h-3 bg-surface-soft/70 rounded-full overflow-hidden">
                   <div
                     className="h-full rounded-full transition-all duration-700"
                     style={{
                       width: `${ml.currentPrediction.confidence}%`,
-                      background: ml.currentPrediction.confidence > 75 ? '#10b981' : ml.currentPrediction.confidence > 60 ? '#f59e0b' : '#ef4444'
+                      background: ml.currentPrediction.confidence > 75 ? '#00c758' : ml.currentPrediction.confidence > 60 ? '#edb200' : '#fb2c36'
                     }}
                   />
                 </div>
@@ -224,87 +224,87 @@ export default function MLDashboard() {
       {/* Model Performance */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { icon: '🎯', label: 'Accuracy', value: `${ml.accuracy}%`, color: 'text-violet-400' },
-          { icon: '🔍', label: 'Precision', value: `${ml.precision}%`, color: 'text-blue-400' },
-          { icon: '📡', label: 'Recall', value: `${ml.recall}%`, color: 'text-emerald-400' },
-          { icon: '⚡', label: 'F1 Score', value: `${ml.f1Score}%`, color: 'text-yellow-400' },
+          { icon: '🎯', label: 'Accuracy', value: `${ml.accuracy}%`, color: 'text-violet-700' },
+          { icon: '🔍', label: 'Precision', value: `${ml.precision}%`, color: 'text-blue-700' },
+          { icon: '📡', label: 'Recall', value: `${ml.recall}%`, color: 'text-emerald-700' },
+          { icon: '⚡', label: 'F1 Score', value: `${ml.f1Score}%`, color: 'text-yellow-700' },
         ].map((m2, i) => (
-          <div key={i} className="bg-white/5 rounded-2xl p-5 border border-white/10 text-center">
+          <div key={i} className="bg-white rounded-2xl p-5 border border-outline text-center">
             <div className="text-3xl mb-2">{m2.icon}</div>
             <div className={`text-2xl font-black ${m2.color}`}>{m2.value}</div>
-            <div className="text-gray-500 text-sm mt-1">{m2.label}</div>
+            <div className="text-muted text-sm mt-1">{m2.label}</div>
           </div>
         ))}
       </div>
 
       <div className="grid md:grid-cols-2 gap-6">
         {/* Training Curves */}
-        <div className="bg-white/5 rounded-3xl p-6 border border-white/10">
-          <h3 className="text-lg font-bold text-white mb-4">📉 منحنيات التدريب</h3>
+        <div className="bg-white rounded-3xl p-6 border border-outline">
+          <h3 className="text-lg font-bold text-ink mb-4">📉 منحنيات التدريب</h3>
           <LossChart trainLoss={ml.trainLoss} valLoss={ml.valLoss} />
           <div className="flex items-center gap-4 mt-3 text-xs justify-center">
             <div className="flex items-center gap-1">
               <div className="w-6 h-0.5 bg-purple-500" />
-              <span className="text-gray-400">Train Loss</span>
+              <span className="text-muted">Train Loss</span>
             </div>
             <div className="flex items-center gap-1">
               <div className="w-6 h-0.5 border-t-2 border-dashed border-cyan-500" />
-              <span className="text-gray-400">Val Loss</span>
+              <span className="text-muted">Val Loss</span>
             </div>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="bg-black/30 rounded-xl p-3 text-center">
-              <div className="text-gray-500 text-xs">Train Accuracy</div>
-              <div className="text-purple-400 font-bold">{ml.trainAcc[ml.trainAcc.length - 1]}%</div>
+            <div className="bg-surface-soft/70 rounded-xl p-3 text-center">
+              <div className="text-muted text-xs">Train Accuracy</div>
+              <div className="text-purple-700 font-bold">{ml.trainAcc[ml.trainAcc.length - 1]}%</div>
             </div>
-            <div className="bg-black/30 rounded-xl p-3 text-center">
-              <div className="text-gray-500 text-xs">Val Accuracy</div>
-              <div className="text-cyan-400 font-bold">{ml.valAcc[ml.valAcc.length - 1]}%</div>
+            <div className="bg-surface-soft/70 rounded-xl p-3 text-center">
+              <div className="text-muted text-xs">Val Accuracy</div>
+              <div className="text-cyan-700 font-bold">{ml.valAcc[ml.valAcc.length - 1]}%</div>
             </div>
           </div>
         </div>
 
         {/* Confusion Matrix */}
-        <div className="bg-white/5 rounded-3xl p-6 border border-white/10">
-          <h3 className="text-lg font-bold text-white mb-4">🔲 Confusion Matrix</h3>
+        <div className="bg-white rounded-3xl p-6 border border-outline">
+          <h3 className="text-lg font-bold text-ink mb-4">🔲 Confusion Matrix</h3>
           <ConfusionMatrix matrix={ml.confMatrix} />
           <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
             <div className="bg-emerald-500/10 rounded-lg p-2 border border-emerald-400/20">
-              <div className="text-emerald-400 font-bold">True BUY: {ml.confMatrix[0][0]}</div>
-              <div className="text-gray-500">تنبؤ صحيح بالشراء</div>
+              <div className="text-emerald-700 font-bold">True BUY: {ml.confMatrix[0][0]}</div>
+              <div className="text-muted">تنبؤ صحيح بالشراء</div>
             </div>
             <div className="bg-emerald-500/10 rounded-lg p-2 border border-emerald-400/20">
-              <div className="text-emerald-400 font-bold">True SELL: {ml.confMatrix[1][1]}</div>
-              <div className="text-gray-500">تنبؤ صحيح بالبيع</div>
+              <div className="text-emerald-700 font-bold">True SELL: {ml.confMatrix[1][1]}</div>
+              <div className="text-muted">تنبؤ صحيح بالبيع</div>
             </div>
             <div className="bg-red-500/10 rounded-lg p-2 border border-red-400/20">
-              <div className="text-red-400 font-bold">False BUY: {ml.confMatrix[0][1]}</div>
-              <div className="text-gray-500">خطأ في الشراء</div>
+              <div className="text-red-700 font-bold">False BUY: {ml.confMatrix[0][1]}</div>
+              <div className="text-muted">خطأ في الشراء</div>
             </div>
             <div className="bg-red-500/10 rounded-lg p-2 border border-red-400/20">
-              <div className="text-red-400 font-bold">False SELL: {ml.confMatrix[1][0]}</div>
-              <div className="text-gray-500">خطأ في البيع</div>
+              <div className="text-red-700 font-bold">False SELL: {ml.confMatrix[1][0]}</div>
+              <div className="text-muted">خطأ في البيع</div>
             </div>
           </div>
         </div>
       </div>
 
       {/* Feature Importance */}
-      <div className="bg-white/5 rounded-3xl p-6 border border-white/10">
-        <h3 className="text-lg font-bold text-white mb-4">📊 أهمية الميزات (Feature Importance)</h3>
+      <div className="bg-white rounded-3xl p-6 border border-outline">
+        <h3 className="text-lg font-bold text-ink mb-4">📊 أهمية الميزات (Feature Importance)</h3>
         <div className="space-y-3">
           {ml.featureImportance.map((f, i) => (
             <div key={i} className="flex items-center gap-4">
-              <div className="w-16 text-right text-gray-400 text-sm font-medium">{f.name}</div>
-              <div className="flex-1 h-6 bg-black/30 rounded-full overflow-hidden relative">
+              <div className="w-16 text-right text-muted text-sm font-medium">{f.name}</div>
+              <div className="flex-1 h-6 bg-surface-soft/70 rounded-full overflow-hidden relative">
                 <div
                   className="h-full rounded-full flex items-center justify-end pr-3 transition-all duration-700"
                   style={{ width: `${f.importance * 100}%`, background: f.color }}
                 >
-                  <span className="text-white text-xs font-bold">{(f.importance * 100).toFixed(0)}%</span>
+                  <span className="text-ink text-xs font-bold">{(f.importance * 100).toFixed(0)}%</span>
                 </div>
               </div>
-              <div className="text-xs text-gray-500 w-12">
+              <div className="text-xs text-muted w-12">
                 {f.importance > 0.2 ? '🔥 عالي' : f.importance > 0.1 ? '✅ متوسط' : '💡 منخفض'}
               </div>
             </div>
@@ -313,12 +313,12 @@ export default function MLDashboard() {
       </div>
 
       {/* Recent Predictions */}
-      <div className="bg-white/5 rounded-3xl p-6 border border-white/10">
-        <h3 className="text-lg font-bold text-white mb-4">📋 آخر التنبؤات</h3>
+      <div className="bg-white rounded-3xl p-6 border border-outline">
+        <h3 className="text-lg font-bold text-ink mb-4">📋 آخر التنبؤات</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-gray-500 text-xs border-b border-white/10">
+              <tr className="text-muted text-xs border-b border-outline">
                 <th className="pb-2 text-right">الوقت</th>
                 <th className="pb-2 text-center">الفعلي</th>
                 <th className="pb-2 text-center">المتنبأ</th>
@@ -326,32 +326,32 @@ export default function MLDashboard() {
                 <th className="pb-2 text-center">النتيجة</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-outline">
               {ml.predictions.slice(0, 10).map((p, i) => (
-                <tr key={i} className={i % 2 === 0 ? 'bg-white/2' : ''}>
-                  <td className="py-2 text-gray-500 text-xs">{p.time}</td>
+                <tr key={i} className={i % 2 === 0 ? 'bg-white' : ''}>
+                  <td className="py-2 text-muted text-xs">{p.time}</td>
                   <td className="py-2 text-center">
-                    <span className={`text-xs font-bold ${p.actual === 'BUY' ? 'text-emerald-400' : 'text-red-400'}`}>
+                    <span className={`text-xs font-bold ${p.actual === 'BUY' ? 'text-emerald-700' : 'text-red-700'}`}>
                       {p.actual}
                     </span>
                   </td>
                   <td className="py-2 text-center">
-                    <span className={`text-xs font-bold ${p.predicted === 'BUY' ? 'text-emerald-400' : 'text-red-400'}`}>
+                    <span className={`text-xs font-bold ${p.predicted === 'BUY' ? 'text-emerald-700' : 'text-red-700'}`}>
                       {p.predicted}
                     </span>
                   </td>
                   <td className="py-2 text-center">
                     <div className="flex items-center justify-center gap-1">
-                      <div className="w-12 h-1.5 bg-black/40 rounded-full overflow-hidden">
+                      <div className="w-12 h-1.5 bg-surface-soft/85 rounded-full overflow-hidden">
                         <div
                           className="h-full rounded-full"
                           style={{
                             width: `${p.confidence}%`,
-                            background: p.confidence > 75 ? '#10b981' : p.confidence > 60 ? '#f59e0b' : '#ef4444'
+                            background: p.confidence > 75 ? '#00c758' : p.confidence > 60 ? '#edb200' : '#fb2c36'
                           }}
                         />
                       </div>
-                      <span className="text-gray-400 text-xs">{p.confidence}%</span>
+                      <span className="text-muted text-xs">{p.confidence}%</span>
                     </div>
                   </td>
                   <td className="py-2 text-center">
@@ -368,33 +368,33 @@ export default function MLDashboard() {
 
       {/* Voting Weights from Learning Agent */}
       {weights && (
-        <div className="bg-white/5 rounded-3xl p-6 border border-white/10">
-          <h3 className="text-lg font-bold text-white mb-4">⚖️ أوزان التصويت المحدَّثة بالـ ML</h3>
+        <div className="bg-white rounded-3xl p-6 border border-outline">
+          <h3 className="text-lg font-bold text-ink mb-4">⚖️ أوزان التصويت المحدَّثة بالـ ML</h3>
           <div className="grid md:grid-cols-2 gap-4">
             <div>
-              <h4 className="text-gray-400 text-sm mb-3">الأوزان الأساسية</h4>
+              <h4 className="text-muted text-sm mb-3">الأوزان الأساسية</h4>
               <div className="space-y-2">
                 {Object.entries(weights.base_weights || {}).map(([key, val]: any) => (
                   <div key={key} className="flex items-center gap-3">
-                    <span className="text-gray-400 text-xs w-16 uppercase">{key}</span>
-                    <div className="flex-1 h-2 bg-black/40 rounded-full overflow-hidden">
+                    <span className="text-muted text-xs w-16 uppercase">{key}</span>
+                    <div className="flex-1 h-2 bg-surface-soft/85 rounded-full overflow-hidden">
                       <div className="h-full bg-blue-500 rounded-full" style={{ width: `${(val / 3) * 100}%` }} />
                     </div>
-                    <span className="text-blue-400 text-xs font-mono w-8">{val.toFixed(1)}</span>
+                    <span className="text-blue-700 text-xs font-mono w-8">{val.toFixed(1)}</span>
                   </div>
                 ))}
               </div>
             </div>
             <div>
-              <h4 className="text-gray-400 text-sm mb-3">معاملات التعلم</h4>
+              <h4 className="text-muted text-sm mb-3">معاملات التعلم</h4>
               <div className="space-y-2">
                 {Object.entries(weights.learned_multipliers || {}).map(([key, val]: any) => (
                   <div key={key} className="flex items-center gap-3">
-                    <span className="text-gray-400 text-xs w-16 uppercase">{key}</span>
-                    <div className="flex-1 h-2 bg-black/40 rounded-full overflow-hidden">
+                    <span className="text-muted text-xs w-16 uppercase">{key}</span>
+                    <div className="flex-1 h-2 bg-surface-soft/85 rounded-full overflow-hidden">
                       <div className="h-full bg-purple-500 rounded-full" style={{ width: `${(val / 3) * 100}%` }} />
                     </div>
-                    <span className="text-purple-400 text-xs font-mono w-8">×{val.toFixed(2)}</span>
+                    <span className="text-purple-700 text-xs font-mono w-8">×{val.toFixed(2)}</span>
                   </div>
                 ))}
               </div>

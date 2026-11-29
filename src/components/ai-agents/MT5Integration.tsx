@@ -9,11 +9,11 @@ export default function MT5Integration() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-gradient-to-br from-emerald-500/20 to-teal-500/20 rounded-3xl p-8 border border-emerald-400/30">
+      <div className="bg-gradient-to-br from-emerald-500/20 to-orange-500/20 rounded-3xl p-8 border border-emerald-400/30">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h2 className="text-4xl font-bold text-white mb-4">🔌 التكامل مع MT5</h2>
-            <p className="text-xl text-emerald-200">
+            <h2 className="text-4xl font-bold text-ink mb-4">🔌 التكامل مع MT5</h2>
+            <p className="text-xl text-emerald-700">
               اتصال مباشر وفوري بين الذكاء الاصطناعي ومنصة MetaTrader 5
             </p>
           </div>
@@ -21,9 +21,9 @@ export default function MT5Integration() {
           <div className={`rounded-2xl p-4 border text-sm ${
             connected
               ? isSimulation
-                ? 'bg-yellow-500/10 border-yellow-500/30 text-yellow-400'
-                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-              : 'bg-gray-500/10 border-gray-500/30 text-gray-500'
+                ? 'bg-yellow-500/10 border-yellow-500/30 text-yellow-700'
+                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700'
+              : 'bg-gray-500/10 border-gray-500/30 text-muted'
           }`}>
             <div className="flex items-center gap-2 mb-2">
               <span className={`w-2 h-2 rounded-full animate-pulse ${
@@ -42,33 +42,33 @@ export default function MT5Integration() {
       </div>
 
       {/* Architecture */}
-      <div className="bg-white/5 rounded-3xl p-8 border border-white/10">
-        <h3 className="text-2xl font-bold text-white mb-6">🏗️ معمارية النظام</h3>
+      <div className="bg-white rounded-3xl p-8 border border-outline">
+        <h3 className="text-2xl font-bold text-ink mb-6">🏗️ معمارية النظام</h3>
         
         <div className="grid md:grid-cols-3 gap-4">
           <div className="bg-blue-500/10 rounded-2xl p-6 border border-blue-400/30">
             <div className="text-3xl mb-3">🤖</div>
-            <h4 className="text-white font-semibold mb-2">AI Agents Layer</h4>
-            <p className="text-gray-400 text-sm">Python Backend</p>
+            <h4 className="text-ink font-semibold mb-2">AI Agents Layer</h4>
+            <p className="text-muted text-sm">Python Backend</p>
           </div>
           
           <div className="bg-purple-500/10 rounded-2xl p-6 border border-purple-400/30">
             <div className="text-3xl mb-3">🌉</div>
-            <h4 className="text-white font-semibold mb-2">Bridge Layer</h4>
-            <p className="text-gray-400 text-sm">MetaTrader5 Python Library</p>
+            <h4 className="text-ink font-semibold mb-2">Bridge Layer</h4>
+            <p className="text-muted text-sm">MetaTrader5 Python Library</p>
           </div>
           
           <div className="bg-emerald-500/10 rounded-2xl p-6 border border-emerald-400/30">
             <div className="text-3xl mb-3">📊</div>
-            <h4 className="text-white font-semibold mb-2">MT5 Platform</h4>
-            <p className="text-gray-400 text-sm">IC Markets Account</p>
+            <h4 className="text-ink font-semibold mb-2">MT5 Platform</h4>
+            <p className="text-muted text-sm">IC Markets Account</p>
           </div>
         </div>
       </div>
 
       {/* Setup Steps */}
-      <div className="bg-white/5 rounded-3xl p-8 border border-white/10">
-        <h3 className="text-2xl font-bold text-white mb-6">⚙️ خطوات الإعداد</h3>
+      <div className="bg-white rounded-3xl p-8 border border-outline">
+        <h3 className="text-2xl font-bold text-ink mb-6">⚙️ خطوات الإعداد</h3>
         
         <div className="space-y-4">
           {[
@@ -83,12 +83,12 @@ export default function MT5Integration() {
                   {item.step}
                 </div>
                 <div>
-                  <h4 className="text-white font-semibold">{item.title}</h4>
-                  <p className="text-gray-400 text-sm">{item.desc}</p>
+                  <h4 className="text-ink font-semibold">{item.title}</h4>
+                  <p className="text-muted text-sm">{item.desc}</p>
                 </div>
               </div>
-              <div className="bg-black/50 rounded-lg p-3">
-                <code className="text-xs text-emerald-400">{item.code}</code>
+              <div className="bg-surface-soft rounded-lg p-3">
+                <code className="text-xs text-emerald-700">{item.code}</code>
               </div>
             </div>
           ))}
@@ -96,10 +96,10 @@ export default function MT5Integration() {
       </div>
 
       {/* Execution Code */}
-      <div className="bg-white/5 rounded-3xl p-8 border border-white/10">
-        <h3 className="text-2xl font-bold text-white mb-6">💻 كود التنفيذ الكامل</h3>
-        <div className="bg-black/50 rounded-xl p-6 overflow-x-auto">
-          <pre className="text-sm text-gray-300 leading-relaxed">
+      <div className="bg-white rounded-3xl p-8 border border-outline">
+        <h3 className="text-2xl font-bold text-ink mb-6">💻 كود التنفيذ الكامل</h3>
+        <div className="bg-surface-soft rounded-xl p-6 overflow-x-auto">
+          <pre className="text-sm text-ink leading-relaxed">
 <code>{`import MetaTrader5 as mt5
 from datetime import datetime
 
@@ -218,16 +218,16 @@ class ExecutionAgent:
 
       {/* Real-time Monitoring */}
       <div className="bg-gradient-to-br from-orange-500/20 to-red-500/20 rounded-3xl p-8 border border-orange-400/30">
-        <h3 className="text-2xl font-bold text-white mb-6">👁️ المراقبة الحية</h3>
+        <h3 className="text-2xl font-bold text-ink mb-6">👁️ المراقبة الحية</h3>
         
         <div className="grid md:grid-cols-2 gap-6">
-          <div className="bg-black/30 rounded-xl p-6">
-            <h4 className="text-orange-400 font-semibold mb-4">📡 WebSocket Stream</h4>
-            <p className="text-gray-300 text-sm mb-3">
+          <div className="bg-surface-soft/70 rounded-xl p-6">
+            <h4 className="text-orange-700 font-semibold mb-4">📡 WebSocket Stream</h4>
+            <p className="text-ink text-sm mb-3">
               اتصال مستمر لتلقي تحديثات الأسعار والصفقات بشكل فوري
             </p>
-            <div className="bg-black/50 rounded-lg p-3">
-              <code className="text-xs text-gray-400">
+            <div className="bg-surface-soft rounded-lg p-3">
+              <code className="text-xs text-muted">
 {`while True:
     tick = mt5.symbol_info_tick("EURUSD")
     monitor_agent.update(tick)
@@ -236,13 +236,13 @@ class ExecutionAgent:
             </div>
           </div>
 
-          <div className="bg-black/30 rounded-xl p-6">
-            <h4 className="text-red-400 font-semibold mb-4">⚡ Event-Driven</h4>
-            <p className="text-gray-300 text-sm mb-3">
+          <div className="bg-surface-soft/70 rounded-xl p-6">
+            <h4 className="text-red-700 font-semibold mb-4">⚡ Event-Driven</h4>
+            <p className="text-ink text-sm mb-3">
               يتفاعل Monitor Agent فوراً عند تحقق شروط معينة
             </p>
-            <div className="bg-black/50 rounded-lg p-3">
-              <code className="text-xs text-gray-400">
+            <div className="bg-surface-soft rounded-lg p-3">
+              <code className="text-xs text-muted">
 {`if profit >= take_profit_1:
     partial_close(50%)
 if price >= breakeven_level:

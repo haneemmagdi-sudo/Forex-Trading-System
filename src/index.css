@@ -1,15 +1,189 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&display=swap');
 @import "tailwindcss" source(none);
 @source "../src";
 @source "../index.html";
 
+/* =====================================================================
+   Zone Trade — Command Center design system
+   Source of truth: command-center-DESIGN.md (Evreghen Command Center)
+   Light warm workspace + dark frosted shell + orange telemetry accents.
+===================================================================== */
+@theme {
+  /* Typography: native system stacks (no branded webfont, except the wordmark) */
+  --font-sans: ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-brand: 'Sora', ui-sans-serif, system-ui, sans-serif;
+
+  /* Semantic tokens */
+  --color-paper: #fcfaf7;
+  --color-ink: #423d38;
+  --color-muted: #797067;
+  --color-faint: #8a8178;
+  --color-surface: #f3f4f6;
+  --color-surface-soft: #edebe9;
+  --color-outline: #e3e0dd;
+  --color-outline-strong: #d1d5dc;
+  --color-primary: #fe6e00;
+  --color-primary-strong: #ff6b00;
+  --color-primary-warm: #ffb74d;
+  --color-primary-focus: #f97015;
+
+  /* One brand hue: every legacy purple/violet/indigo/fuchsia/orange utility
+     resolves to the same orange family. */
+  --color-orange-50: #fff4eb;
+  --color-orange-100: #ffe6d0;
+  --color-orange-200: #ffcba0;
+  --color-orange-300: #ffab68;
+  --color-orange-400: #ff8a33;
+  --color-orange-500: #fe6e00;
+  --color-orange-600: #e65f00;
+  --color-orange-700: #bf4d00;
+  --color-orange-800: #993e05;
+  --color-orange-900: #7c3407;
+  --color-orange-950: #431800;
+
+  --color-purple-50: #fff4eb;
+  --color-purple-100: #ffe6d0;
+  --color-purple-200: #ffcba0;
+  --color-purple-300: #ffab68;
+  --color-purple-400: #ff8a33;
+  --color-purple-500: #fe6e00;
+  --color-purple-600: #e65f00;
+  --color-purple-700: #bf4d00;
+  --color-purple-800: #993e05;
+  --color-purple-900: #7c3407;
+  --color-purple-950: #431800;
+  --color-violet-50: #fff4eb;
+  --color-violet-100: #ffe6d0;
+  --color-violet-200: #ffcba0;
+  --color-violet-300: #ffab68;
+  --color-violet-400: #ff8a33;
+  --color-violet-500: #fe6e00;
+  --color-violet-600: #e65f00;
+  --color-violet-700: #bf4d00;
+  --color-violet-800: #993e05;
+  --color-violet-900: #7c3407;
+  --color-violet-950: #431800;
+  --color-indigo-50: #fff4eb;
+  --color-indigo-100: #ffe6d0;
+  --color-indigo-200: #ffcba0;
+  --color-indigo-300: #ffab68;
+  --color-indigo-400: #ff8a33;
+  --color-indigo-500: #fe6e00;
+  --color-indigo-600: #e65f00;
+  --color-indigo-700: #bf4d00;
+  --color-indigo-800: #993e05;
+  --color-indigo-900: #7c3407;
+  --color-indigo-950: #431800;
+  --color-fuchsia-50: #fff4eb;
+  --color-fuchsia-100: #ffe6d0;
+  --color-fuchsia-200: #ffcba0;
+  --color-fuchsia-300: #ffab68;
+  --color-fuchsia-400: #ff8a33;
+  --color-fuchsia-500: #fe6e00;
+  --color-fuchsia-600: #e65f00;
+  --color-fuchsia-700: #bf4d00;
+  --color-fuchsia-800: #993e05;
+  --color-fuchsia-900: #7c3407;
+  --color-fuchsia-950: #431800;
+
+  /* Pink = the warm end of the brand gradient (#ffb74d), never magenta */
+  --color-pink-50: #fff8eb;
+  --color-pink-100: #ffedc9;
+  --color-pink-200: #ffdc9b;
+  --color-pink-300: #ffcb73;
+  --color-pink-400: #ffbd58;
+  --color-pink-500: #ffb74d;
+  --color-pink-600: #f09a22;
+  --color-pink-700: #c77a12;
+  --color-pink-800: #9a5f10;
+  --color-pink-900: #7a4b10;
+  --color-pink-950: #402606;
+
+  /* Off-system hues fold into the semantic palette: cyan/sky/teal -> info blue, rose -> danger red */
+  --color-cyan-50: var(--color-blue-50);
+  --color-cyan-100: var(--color-blue-100);
+  --color-cyan-200: var(--color-blue-200);
+  --color-cyan-300: var(--color-blue-300);
+  --color-cyan-400: var(--color-blue-400);
+  --color-cyan-500: var(--color-blue-500);
+  --color-cyan-600: var(--color-blue-600);
+  --color-cyan-700: var(--color-blue-700);
+  --color-cyan-800: var(--color-blue-800);
+  --color-cyan-900: var(--color-blue-900);
+  --color-cyan-950: var(--color-blue-950);
+  --color-sky-50: var(--color-blue-50);
+  --color-sky-100: var(--color-blue-100);
+  --color-sky-200: var(--color-blue-200);
+  --color-sky-300: var(--color-blue-300);
+  --color-sky-400: var(--color-blue-400);
+  --color-sky-500: var(--color-blue-500);
+  --color-sky-600: var(--color-blue-600);
+  --color-sky-700: var(--color-blue-700);
+  --color-sky-800: var(--color-blue-800);
+  --color-sky-900: var(--color-blue-900);
+  --color-sky-950: var(--color-blue-950);
+  --color-teal-50: var(--color-blue-50);
+  --color-teal-100: var(--color-blue-100);
+  --color-teal-200: var(--color-blue-200);
+  --color-teal-300: var(--color-blue-300);
+  --color-teal-400: var(--color-blue-400);
+  --color-teal-500: var(--color-blue-500);
+  --color-teal-600: var(--color-blue-600);
+  --color-teal-700: var(--color-blue-700);
+  --color-teal-800: var(--color-blue-800);
+  --color-teal-900: var(--color-blue-900);
+  --color-teal-950: var(--color-blue-950);
+  --color-rose-50: var(--color-red-50);
+  --color-rose-100: var(--color-red-100);
+  --color-rose-200: var(--color-red-200);
+  --color-rose-300: var(--color-red-300);
+  --color-rose-400: var(--color-red-400);
+  --color-rose-500: var(--color-red-500);
+  --color-rose-600: var(--color-red-600);
+  --color-rose-700: var(--color-red-700);
+  --color-rose-800: var(--color-red-800);
+  --color-rose-900: var(--color-red-900);
+  --color-rose-950: var(--color-red-950);
+
+  /* Semantic status colors */
+  --color-emerald-500: #00c758;
+  --color-green-500: #00c758;
+  --color-red-500: #fb2c36;
+  --color-yellow-500: #edb200;
+  --color-amber-500: #edb200;
+  --color-blue-500: #3080ff;
+
+  /* Radii: 6 inputs / 8 controls / 12 cards */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 12px;
+  --radius-3xl: 12px;
+
+  /* Elevation: quiet shadows only */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.12);
+  --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.10), 0 8px 10px rgba(0, 0, 0, 0.04);
+  --shadow-2xl: 0 20px 25px rgba(0, 0, 0, 0.10), 0 8px 10px rgba(0, 0, 0, 0.04);
+}
 
 /* ============================================
-   Base Font
+   Base
 ============================================ */
+html { color-scheme: light; }
 body {
-  font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, sans-serif;
+  background: #fcfaf7;
+  color: #423d38;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
+:focus-visible { outline: 2px solid #f97015; outline-offset: 2px; }
+::selection { background: rgba(254, 110, 0, 0.25); }
+
+/* Numbers never jump horizontally */
+.tabular, table, code { font-variant-numeric: tabular-nums; }
 
 /* ============================================
    Animations
@@ -18,55 +192,38 @@ body {
   from { opacity: 0; transform: translateY(16px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-
 @keyframes slideInRight {
   from { opacity: 0; transform: translateX(20px); }
   to   { opacity: 1; transform: translateX(0); }
 }
-
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 10px rgba(139, 92, 246, 0.3); }
-  50%       { box-shadow: 0 0 25px rgba(139, 92, 246, 0.6); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(254, 110, 0, 0.25); }
+  50%      { box-shadow: 0 0 0 6px rgba(254, 110, 0, 0); }
 }
-
 @keyframes countUp {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-
 .animate-fadeIn       { animation: fadeIn 0.4s ease-out; }
 .animate-slideInRight { animation: slideInRight 0.3s ease-out; }
 .animate-pulse-glow   { animation: pulse-glow 3s ease-in-out infinite; }
 .animate-countUp      { animation: countUp 0.6s ease-out; }
 
 /* ============================================
-   Scrollbar
+   Scrollbars
 ============================================ */
-.scrollbar-hide {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
 .scrollbar-hide::-webkit-scrollbar { display: none; }
-
-/* Sidebar scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.04); }
+::-webkit-scrollbar-thumb { background: rgba(254, 110, 0, 0.45); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(254, 110, 0, 0.75); }
 aside::-webkit-scrollbar { width: 4px; }
 aside::-webkit-scrollbar-track { background: transparent; }
-aside::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 2px; }
-
-/* Code scrollbar */
-pre::-webkit-scrollbar { height: 6px; width: 6px; }
-pre::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); border-radius: 4px; }
-pre::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.5); border-radius: 4px; }
-pre::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.8); }
-
-/* Global scrollbar */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.2); }
-::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.4); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.7); }
+aside::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.25); border-radius: 2px; }
 
 /* ============================================
-   Smooth Transitions
+   Motion
 ============================================ */
 * {
   transition-property: color, background-color, border-color, opacity, transform;
@@ -74,49 +231,73 @@ pre::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.8); }
   transition-duration: 150ms;
 }
 
-/* ============================================
-   RTL Support
-============================================ */
 [dir="rtl"] { direction: rtl; }
 
-/* ============================================
-   Code Blocks
-============================================ */
+/* Code stays LTR, in the monospace stack, on a quiet warm panel */
 code, pre {
-  font-family: 'Courier New', Courier, monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   direction: ltr;
   text-align: left;
 }
+pre::-webkit-scrollbar { height: 6px; width: 6px; }
+pre::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.05); border-radius: 4px; }
+pre::-webkit-scrollbar-thumb { background: rgba(254, 110, 0, 0.5); border-radius: 4px; }
 
 /* ============================================
-   Glass Effect
+   Shell: dark frosted glass (sidebar + header)
+   black @ 70%, 12px blur, hairline white border
 ============================================ */
-.glass {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(12px);
+.shell-glass {
+  background: rgba(0, 0, 0, 0.70);
   -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+  border-color: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+}
+.shell-input {
+  background: rgba(255, 255, 255, 0.10);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 6px;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 0.875rem;
+}
+.shell-input::placeholder { color: rgba(255, 255, 255, 0.55); }
+.shell-input:focus { outline: none; border-color: #f97015; box-shadow: 0 0 0 2px rgba(249, 112, 21, 0.35); }
+
+/* Workspace cards stay quiet */
+.glass {
+  background: #ffffff;
+  border: 1px solid #e3e0dd;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10), 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
+/* Solid brand orange, never gradient text */
+.gradient-text { color: #fe6e00; }
+
 /* ============================================
-   Gradient Text
+   Tables: orange-tinted operational header
 ============================================ */
-.gradient-text {
-  background: linear-gradient(135deg, #a78bfa, #f472b6);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+thead th {
+  background: rgba(254, 110, 0, 0.05);
+  color: #ff6b00;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
+tbody tr:hover { background-color: rgba(254, 110, 0, 0.04); }
 
 /* ============================================
-   Input Range (Slider) Styling
+   Inputs
 ============================================ */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
   border-radius: 2px;
-  background: rgba(255, 255, 255, 0.1);
+  background: #e3e0dd;
   outline: none;
 }
 input[type="range"]::-webkit-slider-thumb {
@@ -125,8 +306,30 @@ input[type="range"]::-webkit-slider-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #8b5cf6;
+  background: #fe6e00;
   cursor: pointer;
-  box-shadow: 0 0 8px rgba(139, 92, 246, 0.6);
+  border: 2px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
 }
 
+/* ============================================
+   Hero reveal (home): photo first, then softened with copy
+============================================ */
+@keyframes heroSoften {
+  from { filter: contrast(1.05) saturate(1) brightness(1); }
+  to   { filter: contrast(0.82) saturate(0.85) brightness(0.72); }
+}
+@keyframes heroVeil {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
+}
+.hero-photo { animation: heroSoften 1800ms cubic-bezier(0.4, 0, 0.2, 1) 1600ms both; }
+.hero-veil  { animation: heroVeil 1800ms cubic-bezier(0.4, 0, 0.2, 1) 1600ms both; }
+.hero-rise  { animation: heroRise 900ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo, .hero-veil, .hero-rise, .animate-fadeIn { animation-duration: 1ms; animation-delay: 0ms; }
+}

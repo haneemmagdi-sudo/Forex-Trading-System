@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
+import heroPhoto from '../assets/magdi-yousif.jpg';
+import { ZoneTradeBrand } from './brand/ZoneTradeLogo';
 
 function AnimatedCounter({ target, suffix = '', prefix = '' }: { target: number; suffix?: string; prefix?: string }) {
   const [count, setCount] = useState(0);
@@ -28,7 +30,7 @@ function AnimatedCounter({ target, suffix = '', prefix = '' }: { target: number;
     return () => observer.disconnect();
   }, [target]);
 
-  return <span ref={ref}>{prefix}{count.toLocaleString()}{suffix}</span>;
+  return <span ref={ref} dir="ltr" className="inline-block">{prefix}{count.toLocaleString('en-US')}{suffix}</span>;
 }
 
 export default function HomePage({ onNavigate }: { onNavigate: (tab: string) => void }) {
@@ -41,22 +43,22 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: string) => 
 
   const features = [
     { icon: '🏛️', title: 'شركة تداول TradingAgents (Tauric)', desc: 'محاكاة شركة تداول كاملة: محللون ومناظرة ثور/دب وإدارة مخاطر وموافقة يدوية لـ MT5', tab: 'tradingAgents', color: 'from-purple-600/30 to-pink-600/30', border: 'border-purple-400/50' },
-    { icon: '📈', title: 'لوحة المراقبة الحية', desc: 'مراقبة حية للأداء ولحظية للسوق والصفقات', tab: 'liveDash', color: 'from-blue-500/20 to-cyan-500/20', border: 'border-blue-500/30' },
-    { icon: '📋', title: 'جدول حالة الأزواج', desc: 'متابعة شاملة لكافة أزواج العملات وحالتها الفنية', tab: 'pairsTable', color: 'from-emerald-500/20 to-teal-500/20', border: 'border-emerald-500/30' },
+    { icon: '📈', title: 'لوحة المراقبة الحية', desc: 'مراقبة حية للأداء ولحظية للسوق والصفقات', tab: 'liveDash', color: 'from-orange-500/20 to-orange-500/20', border: 'border-blue-500/30' },
+    { icon: '📋', title: 'جدول حالة الأزواج', desc: 'متابعة شاملة لكافة أزواج العملات وحالتها الفنية', tab: 'pairsTable', color: 'from-emerald-500/20 to-orange-500/20', border: 'border-emerald-500/30' },
     { icon: '🎯', title: 'مركز القيادة', desc: 'إدارة تشغيل الوكلاء ومتابعة القرارات في الوقت الحقيقي', tab: 'commandCenter', color: 'from-purple-500/20 to-pink-500/20', border: 'border-purple-500/30' },
     { icon: '🤖', title: 'وكلاء الذكاء الاصطناعي', desc: 'وكلاء متخصصون يعملون 24/5 لتحليل وتنفيذ الصفقات', tab: 'aiAgents', color: 'from-orange-500/20 to-red-500/20', border: 'border-orange-500/30' },
     { icon: '💬', title: 'التواصل مع الوكلاء', desc: 'محادثة تفاعلية مباشرة مع الوكلاء للاستفسارات وتحليل السوق', tab: 'agentCommTab', color: 'from-pink-500/20 to-rose-500/20', border: 'border-pink-500/30' },
     { icon: '💎', title: 'Smart Money Concepts', desc: 'Order Blocks، Fair Value Gaps، و Liquidity Sweeps', tab: 'smc', color: 'from-yellow-500/20 to-amber-500/20', border: 'border-yellow-500/30' },
     { icon: '🧠', title: 'مصفوفة القرار', desc: 'تكامل الفيتو المؤسسي لاتخاذ قرارات عالية الدقة', tab: 'matrix', color: 'from-violet-500/20 to-indigo-500/20', border: 'border-violet-500/30' },
-    { icon: '🔬', title: 'التحليل المتقدم', desc: 'تحليلات عميقة للمؤشرات الفنية والسيولة والاتجاهات', tab: 'advancedAnalytics', color: 'from-cyan-500/20 to-blue-500/20', border: 'border-cyan-500/30' },
+    { icon: '🔬', title: 'التحليل المتقدم', desc: 'تحليلات عميقة للمؤشرات الفنية والسيولة والاتجاهات', tab: 'advancedAnalytics', color: 'from-orange-500/20 to-orange-500/20', border: 'border-cyan-500/30' },
     { icon: '🤖', title: 'لوحة التعلم الآلي', desc: 'نماذج ML المتقدمة والتنبؤات الاحتمالية للاتجاه', tab: 'mlDashboard', color: 'from-indigo-500/20 to-purple-500/20', border: 'border-indigo-500/30' },
   ];
 
   const stats = [
-    { label: 'نسبة الربح', value: 82, suffix: '%', color: 'text-emerald-400' },
-    { label: 'Max Drawdown', value: 8, suffix: '%', color: 'text-yellow-400' },
-    { label: 'Profit Factor', value: 28, suffix: 'x', prefix: '', display: '2.8', color: 'text-purple-400' },
-    { label: 'Sharpe Ratio', value: 23, suffix: '', prefix: '', display: '2.3', color: 'text-blue-400' },
+    { label: 'نسبة الربح', value: 82, suffix: '%', color: 'text-emerald-700' },
+    { label: 'Max Drawdown', value: 8, suffix: '%', color: 'text-yellow-700' },
+    { label: 'Profit Factor', value: 28, suffix: 'x', prefix: '', display: '2.8', color: 'text-purple-700' },
+    { label: 'Sharpe Ratio', value: 23, suffix: '', prefix: '', display: '2.3', color: 'text-blue-700' },
   ];
 
   const timeline = [
@@ -69,81 +71,75 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: string) => 
   return (
     <div className="space-y-16" dir="rtl">
 
-      {/* Hero Section */}
-      <div className="relative overflow-hidden rounded-3xl">
-        <div className={`absolute inset-0 bg-gradient-to-br from-purple-900/80 via-violet-900/60 to-slate-900/80 transition-all duration-3000`} />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(139,92,246,0.3)_0%,_transparent_60%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_rgba(236,72,153,0.2)_0%,_transparent_60%)]" />
+      {/* Hero Section — full photo first, then the veil softens it and the copy rises */}
+      <section className="relative overflow-hidden rounded-2xl border border-outline shadow-md bg-black h-[min(78vh,640px)] min-h-[460px]">
+        <img
+          src={heroPhoto}
+          alt="Magdi Yousif — Zone Trade"
+          className="hero-photo absolute inset-0 h-full w-full object-cover object-[38%_30%] md:object-[50%_28%] select-none"
+          draggable={false}
+        />
 
-        {/* Animated grid background */}
-        <div className="absolute inset-0 opacity-10"
-          style={{
-            backgroundImage: 'linear-gradient(rgba(139,92,246,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,0.5) 1px, transparent 1px)',
-            backgroundSize: '40px 40px'
-          }} />
+        {/* Veil: lowers contrast and gives the copy a calm, even ground (RTL: dark on the right) */}
+        <div className="hero-veil absolute inset-0 bg-gradient-to-l from-black/90 via-black/70 to-black/10" />
+        <div className="hero-veil absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/60 to-transparent" />
+        <div className="hero-veil absolute inset-0 bg-[radial-gradient(ellipse_at_85%_20%,rgba(254,110,0,0.22)_0%,transparent_55%)]" />
 
-        <div className="relative z-10 px-8 py-16 md:py-24 text-center">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-purple-500/20 border border-purple-400/40 rounded-full text-purple-300 text-sm font-semibold mb-6">
-            <span className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" />
-            نظام الجيل الثالث — V4.2 Elite Fixed
-          </div>
+        <div className="relative z-10 h-full flex items-center px-6 sm:px-10 md:px-14">
+          <div className="w-full max-w-xl text-right">
+            <div className="hero-rise inline-flex items-center gap-2 px-3 h-8 bg-white/10 border border-white/20 rounded-full text-white text-xs font-semibold uppercase tracking-wider mb-6 backdrop-blur-sm" style={{ animationDelay: '2000ms' }}>
+              <span className={`w-2 h-2 rounded-full bg-[#00c758] ${glowActive ? 'opacity-100' : 'opacity-60'}`} />
+              نظام الجيل الثالث — V4.2 Elite Fixed
+            </div>
 
-          {/* Title */}
-          <h1 className="text-5xl md:text-7xl font-black mb-6">
-            <span className="bg-gradient-to-r from-white via-purple-200 to-pink-200 bg-clip-text text-transparent">
-              Quantum FSM
-            </span>
-            <br />
-            <span className="bg-gradient-to-r from-purple-400 via-pink-400 to-red-400 bg-clip-text text-transparent">
-              Grid Pro
-            </span>
-          </h1>
+            <div className="hero-rise mb-6 flex justify-start" style={{ animationDelay: '2150ms' }}>
+              <ZoneTradeBrand tone="shell" size="xl" />
+            </div>
 
-          <p className="text-xl md:text-2xl text-gray-300 mb-4 max-w-3xl mx-auto leading-relaxed">
-            نظام تداول فوركس من الجيل الثالث — يجمع الذكاء الاصطناعي، الشبكة الذكية، ومفاهيم Smart Money في منظومة واحدة متكاملة
-          </p>
-          <p className="text-base text-gray-400 mb-10">
-            مبني على MetaTrader 5 | 1884 سطر برمجي احترافي | اختبرها مجاناً
-          </p>
+            <p className="hero-rise text-lg md:text-xl text-white/90 mb-3 leading-relaxed" style={{ animationDelay: '2350ms' }}>
+              نظام تداول فوركس من الجيل الثالث — يجمع الذكاء الاصطناعي، الشبكة الذكية، ومفاهيم Smart Money في منظومة واحدة متكاملة
+            </p>
+            <p className="hero-rise text-sm text-white/65 mb-8" style={{ animationDelay: '2500ms' }}>
+              مبني على MetaTrader 5 | 1884 سطر برمجي احترافي | اختبرها مجاناً
+            </p>
 
-          {/* CTA Buttons */}
-          <div className="flex flex-wrap gap-4 justify-center">
-            <button
-              onClick={() => onNavigate('liveDash')}
-              className="px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-bold rounded-2xl text-lg shadow-2xl shadow-purple-500/40 hover:shadow-purple-500/60 hover:-translate-y-1 transition-all duration-300"
-            >
-              📈 لوحة المراقبة الحية
-            </button>
-            <button
-              onClick={() => onNavigate('commandCenter')}
-              className="px-8 py-4 bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold rounded-2xl text-lg hover:-translate-y-1 transition-all duration-300"
-            >
-              🎯 مركز القيادة
-            </button>
-            <button
-              onClick={() => onNavigate('agentCommTab')}
-              className="px-8 py-4 bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-300 font-bold rounded-2xl text-lg hover:-translate-y-1 transition-all duration-300"
-            >
-              💬 التواصل مع الوكلاء
-            </button>
+            <div className="hero-rise flex flex-wrap gap-3" style={{ animationDelay: '2700ms' }}>
+              <button
+                onClick={() => onNavigate('liveDash')}
+                className="h-10 px-5 bg-primary hover:bg-primary-strong text-white text-sm font-semibold rounded-md shadow-sm transition-colors"
+              >
+                لوحة المراقبة الحية
+              </button>
+              <button
+                onClick={() => onNavigate('commandCenter')}
+                className="h-10 px-5 bg-white/10 hover:bg-white/20 border border-white/25 text-white text-sm font-semibold rounded-md backdrop-blur-sm transition-colors"
+              >
+                مركز القيادة
+              </button>
+              <button
+                onClick={() => onNavigate('agentCommTab')}
+                className="h-10 px-5 bg-transparent hover:bg-white/10 border border-white/25 text-white text-sm font-semibold rounded-md transition-colors"
+              >
+                التواصل مع الوكلاء
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
       {/* Stats Section */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
-          { label: 'Win Rate المتوقع', value: 82, suffix: '%', color: 'text-emerald-400', bg: 'from-emerald-500/10 to-green-500/10', border: 'border-emerald-500/20' },
-          { label: 'Max Drawdown', value: 8, suffix: '%', color: 'text-yellow-400', bg: 'from-yellow-500/10 to-amber-500/10', border: 'border-yellow-500/20' },
-          { label: 'Profit Factor', value: 280, suffix: '', color: 'text-purple-400', bg: 'from-purple-500/10 to-violet-500/10', border: 'border-purple-500/20', display: '2.8×' },
-          { label: 'Sharpe Ratio', value: 230, suffix: '', color: 'text-blue-400', bg: 'from-blue-500/10 to-cyan-500/10', border: 'border-blue-500/20', display: '2.3' },
+          { label: 'Win Rate المتوقع', value: 82, suffix: '%', color: 'text-emerald-700', bg: 'from-emerald-500/10 to-green-500/10', border: 'border-emerald-500/20' },
+          { label: 'Max Drawdown', value: 8, suffix: '%', color: 'text-yellow-700', bg: 'from-yellow-500/10 to-amber-500/10', border: 'border-yellow-500/20' },
+          { label: 'Profit Factor', value: 280, suffix: '', color: 'text-purple-700', bg: 'from-purple-500/10 to-violet-500/10', border: 'border-purple-500/20', display: '2.8×' },
+          { label: 'Sharpe Ratio', value: 230, suffix: '', color: 'text-blue-700', bg: 'from-orange-500/10 to-orange-500/10', border: 'border-blue-500/20', display: '2.3' },
         ].map((stat, i) => (
           <div key={i} className={`bg-gradient-to-br ${stat.bg} border ${stat.border} rounded-2xl p-6 text-center hover:scale-105 transition-all duration-300`}>
             <div className={`text-4xl md:text-5xl font-black ${stat.color} mb-2`}>
               {stat.display ? stat.display : <><AnimatedCounter target={stat.value} suffix={stat.suffix} /></>}
             </div>
-            <div className="text-gray-400 text-sm font-medium">{stat.label}</div>
+            <div className="text-muted text-sm font-medium">{stat.label}</div>
           </div>
         ))}
       </div>
@@ -151,8 +147,8 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: string) => 
       {/* Features Grid */}
       <div>
         <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">🔥 مكونات النظام</h2>
-          <p className="text-gray-400 text-lg">اضغط على أي مكوّن للاطلاع على التفاصيل الكاملة</p>
+          <h2 className="text-3xl md:text-4xl font-bold text-ink mb-3">🔥 مكونات النظام</h2>
+          <p className="text-muted text-lg">اضغط على أي مكوّن للاطلاع على التفاصيل الكاملة</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {features.map((f, i) => (
@@ -164,8 +160,8 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: string) => 
               <div className="flex items-start gap-4">
                 <div className="text-4xl group-hover:scale-110 transition-transform duration-300">{f.icon}</div>
                 <div>
-                  <h3 className="text-white font-bold text-lg mb-1">{f.title}</h3>
-                  <p className="text-gray-400 text-sm leading-relaxed">{f.desc}</p>
+                  <h3 className="text-ink font-bold text-lg mb-1">{f.title}</h3>
+                  <p className="text-muted text-sm leading-relaxed">{f.desc}</p>
                 </div>
               </div>
             </button>
@@ -176,8 +172,8 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: string) => 
       {/* Development Timeline */}
       <div>
         <div className="text-center mb-10">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-3">🗺️ خارطة التطوير</h2>
-          <p className="text-gray-400 text-lg">رحلة التطوير من الأساسيات إلى الذكاء الاصطناعي الكامل</p>
+          <h2 className="text-3xl md:text-4xl font-bold text-ink mb-3">🗺️ خارطة التطوير</h2>
+          <p className="text-muted text-lg">رحلة التطوير من الأساسيات إلى الذكاء الاصطناعي الكامل</p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {timeline.map((phase, i) => (
@@ -186,13 +182,13 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: string) => 
               {i < timeline.length - 1 && (
                 <div className="hidden md:block absolute top-1/2 -left-2 w-4 h-0.5 bg-gray-600 z-10" />
               )}
-              <div className={`text-xs font-bold mb-2 ${phase.done ? 'text-emerald-400' : 'text-purple-400'}`}>
+              <div className={`text-xs font-bold mb-2 ${phase.done ? 'text-emerald-700' : 'text-purple-700'}`}>
                 {phase.done ? '✅' : '🔄'} {phase.phase}
               </div>
-              <h3 className="text-white font-bold text-base mb-3">{phase.title}</h3>
+              <h3 className="text-ink font-bold text-base mb-3">{phase.title}</h3>
               <ul className="space-y-1">
                 {phase.items.map((item, j) => (
-                  <li key={j} className={`text-sm flex items-center gap-2 ${phase.done ? 'text-emerald-300' : 'text-purple-300'}`}>
+                  <li key={j} className={`text-sm flex items-center gap-2 ${phase.done ? 'text-emerald-700' : 'text-purple-700'}`}>
                     <span>{phase.done ? '✓' : '○'}</span>
                     {item}
                   </li>
@@ -204,8 +200,8 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: string) => 
       </div>
 
       {/* Quick Start */}
-      <div className="bg-gradient-to-br from-slate-800/60 to-slate-900/60 border border-white/10 rounded-3xl p-8">
-        <h2 className="text-3xl font-bold text-white mb-8 text-center">⚡ البدء السريع</h2>
+      <div className="bg-gradient-to-br from-white to-surface-soft border border-outline rounded-3xl p-8">
+        <h2 className="text-3xl font-bold text-ink mb-8 text-center">⚡ البدء السريع</h2>
         <div className="grid md:grid-cols-3 gap-6">
           {[
             { step: '1', icon: '📥', title: 'تحميل الكود', desc: 'اذهب إلى تبويب "الكود المجاني" وحمّل ملف MQL5', action: 'freeCode', btn: 'تحميل الآن' },
@@ -213,15 +209,15 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: string) => 
             { step: '3', icon: '🚀', title: 'اختبر وانطلق', desc: 'شغّل على حساب Demo شهراً قبل Live', action: 'backtester', btn: 'ابدأ الاختبار' },
           ].map((s, i) => (
             <div key={i} className="text-center">
-              <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 shadow-lg shadow-purple-500/30">
+              <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-2xl mx-auto mb-4 shadow-lg ">
                 {s.icon}
               </div>
-              <div className="text-purple-400 text-xs font-bold mb-1">الخطوة {s.step}</div>
-              <h3 className="text-white font-bold text-lg mb-2">{s.title}</h3>
-              <p className="text-gray-400 text-sm mb-4">{s.desc}</p>
+              <div className="text-purple-700 text-xs font-bold mb-1">الخطوة {s.step}</div>
+              <h3 className="text-ink font-bold text-lg mb-2">{s.title}</h3>
+              <p className="text-muted text-sm mb-4">{s.desc}</p>
               <button
                 onClick={() => onNavigate(s.action)}
-                className="px-5 py-2 bg-purple-500/20 hover:bg-purple-500/40 border border-purple-400/30 text-purple-300 text-sm font-semibold rounded-xl transition-all duration-200"
+                className="px-5 py-2 bg-purple-500/20 hover:bg-purple-500/40 border border-purple-400/30 text-purple-700 text-sm font-semibold rounded-xl transition-all duration-200"
               >
                 {s.btn}
               </button>
@@ -234,8 +230,8 @@ export default function HomePage({ onNavigate }: { onNavigate: (tab: string) => 
       <div className="bg-gradient-to-r from-yellow-500/10 to-orange-500/10 border border-yellow-500/30 rounded-2xl p-6 flex gap-4 items-start">
         <span className="text-3xl flex-shrink-0">⚠️</span>
         <div>
-          <h3 className="text-yellow-300 font-bold text-lg mb-1">تحذير مهم</h3>
-          <p className="text-gray-300 text-sm leading-relaxed">
+          <h3 className="text-yellow-700 font-bold text-lg mb-1">تحذير مهم</h3>
+          <p className="text-ink text-sm leading-relaxed">
             التداول في الفوركس ينطوي على مخاطر عالية وقد تخسر كل رأس مالك. هذا النظام للأغراض التعليمية. اختبر دائماً على حساب تجريبي أولاً لمدة لا تقل عن شهر قبل الانتقال للحساب الحقيقي. لا تستثمر أموالاً لا تستطيع تحمل خسارتها.
           </p>
         </div>

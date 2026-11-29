@@ -197,27 +197,27 @@ export default function LSTMPredictor() {
     <div className="space-y-6" dir="rtl">
 
       {/* ── Header ─────────────────────────────────────────── */}
-      <div className="bg-gradient-to-r from-purple-950/80 via-slate-900 to-indigo-950/80 rounded-3xl p-6 md:p-8 border border-purple-500/30 shadow-2xl relative overflow-hidden">
+      <div className="bg-gradient-to-r from-purple-100/80 via-white to-indigo-100/80 rounded-3xl p-6 md:p-8 border border-purple-500/30 shadow-2xl relative overflow-hidden">
         <div className="absolute top-0 left-0 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-3 mb-2">
               <span className="text-3xl">🧠</span>
-              <h2 className="text-3xl md:text-4xl font-black text-white tracking-wide">
+              <h2 className="text-3xl md:text-4xl font-black text-ink tracking-wide">
                 نموذج LSTM المؤسسي — التنبؤ بحركة الأسعار والاتجاه
               </h2>
-              <span className="px-3 py-1 bg-gradient-to-r from-purple-500/30 to-pink-500/30 border border-purple-400/40 text-purple-300 text-xs font-bold rounded-full">
+              <span className="px-3 py-1 bg-gradient-to-r from-purple-500/30 to-pink-500/30 border border-purple-400/40 text-purple-700 text-xs font-bold rounded-full">
                 Bi-LSTM + Multi-Head Attention
               </span>
             </div>
-            <p className="text-gray-300 text-sm md:text-base max-w-2xl leading-relaxed">
+            <p className="text-ink text-sm md:text-base max-w-2xl leading-relaxed">
               شبكة عصبية متكررة ثنائية الاتجاه مع آلية انتباه زمني (Temporal Attention) للتنبؤ بمسار الشموع القادمة، الأهداف السعرية، والاتجاه بدقة إحصائية لكافة أزواج العملات الـ 15.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <div className={`px-3 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-2 ${
-              dataSource === 'LIVE_BACKEND' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' : 'bg-blue-500/10 border-blue-500/30 text-blue-300'
+              dataSource === 'LIVE_BACKEND' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700' : 'bg-blue-500/10 border-blue-500/30 text-blue-700'
             }`}>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               {dataSource === 'LIVE_BACKEND' ? 'بيانات حية من الخادم (15 زوجاً)' : 'محرك كمي مؤسسي مدمج (15 زوجاً)'}
@@ -225,7 +225,7 @@ export default function LSTMPredictor() {
             <button
               onClick={handleCalibrate}
               disabled={isCalibrating}
-              className="px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-xl text-sm shadow-lg shadow-purple-600/30 transition-all hover:scale-105 active:scale-95 disabled:opacity-50 flex items-center gap-2"
+              className="px-5 py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold rounded-xl text-sm shadow-lg transition-all hover:scale-105 active:scale-95 disabled:opacity-50 flex items-center gap-2"
             >
               <span>{isCalibrating ? '⚡ جاري التدريب والمعايرة...' : '🔄 إعادة المعايرة والتنبؤ'}</span>
             </button>
@@ -233,37 +233,37 @@ export default function LSTMPredictor() {
         </div>
 
         {/* Global KPI Badges */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-white/10">
-          <div className="bg-black/30 rounded-2xl p-4 border border-white/5">
-            <div className="text-gray-400 text-xs mb-1">متوسط دقة الاتجاه (Hit Rate)</div>
-            <div className="text-2xl font-black text-emerald-400">79.8%</div>
-            <div className="text-gray-500 text-xs">عبر 1,420 شمعة اختبارية</div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-outline">
+          <div className="bg-surface-soft/70 rounded-2xl p-4 border border-outline">
+            <div className="text-muted text-xs mb-1">متوسط دقة الاتجاه (Hit Rate)</div>
+            <div className="text-2xl font-black text-emerald-700">79.8%</div>
+            <div className="text-muted text-xs">عبر 1,420 شمعة اختبارية</div>
           </div>
-          <div className="bg-black/30 rounded-2xl p-4 border border-white/5">
-            <div className="text-gray-400 text-xs mb-1">معامل التحديد الإحصائي (R² Score)</div>
-            <div className="text-2xl font-black text-purple-400">0.824</div>
-            <div className="text-gray-500 text-xs">تناسق التنبؤ مع السعر الفعلي</div>
+          <div className="bg-surface-soft/70 rounded-2xl p-4 border border-outline">
+            <div className="text-muted text-xs mb-1">معامل التحديد الإحصائي (R² Score)</div>
+            <div className="text-2xl font-black text-purple-700">0.824</div>
+            <div className="text-muted text-xs">تناسق التنبؤ مع السعر الفعلي</div>
           </div>
-          <div className="bg-black/30 rounded-2xl p-4 border border-white/5">
-            <div className="text-gray-400 text-xs mb-1">أزواج العملات المراقبة حياً</div>
-            <div className="text-2xl font-black text-blue-400">{pairsData.length} / 15</div>
-            <div className="text-gray-500 text-xs">تحديث كل دورة شمعة</div>
+          <div className="bg-surface-soft/70 rounded-2xl p-4 border border-outline">
+            <div className="text-muted text-xs mb-1">أزواج العملات المراقبة حياً</div>
+            <div className="text-2xl font-black text-blue-700">{pairsData.length} / 15</div>
+            <div className="text-muted text-xs">تحديث كل دورة شمعة</div>
           </div>
-          <div className="bg-black/30 rounded-2xl p-4 border border-white/5">
-            <div className="text-gray-400 text-xs mb-1">زمن استجابة الشبكة (Latency)</div>
-            <div className="text-2xl font-black text-amber-400">&lt; 8.5 ms</div>
-            <div className="text-gray-500 text-xs">استدلال كمي عالي السرعة</div>
+          <div className="bg-surface-soft/70 rounded-2xl p-4 border border-outline">
+            <div className="text-muted text-xs mb-1">زمن استجابة الشبكة (Latency)</div>
+            <div className="text-2xl font-black text-amber-700">&lt; 8.5 ms</div>
+            <div className="text-muted text-xs">استدلال كمي عالي السرعة</div>
           </div>
         </div>
 
         {/* Calibration Progress Bar */}
         {isCalibrating && (
           <div className="mt-4">
-            <div className="flex justify-between text-xs text-purple-300 mb-1">
+            <div className="flex justify-between text-xs text-purple-700 mb-1">
               <span>جاري تدريب أوزان LSTM ثنائية الاتجاه على أحدث الشموع...</span>
               <span>{calibrationProgress}%</span>
             </div>
-            <div className="w-full bg-black/40 rounded-full h-2 overflow-hidden border border-purple-500/30">
+            <div className="w-full bg-surface-soft/85 rounded-full h-2 overflow-hidden border border-purple-500/30">
               <div
                 className="bg-gradient-to-r from-purple-500 to-pink-500 h-full transition-all duration-150"
                 style={{ width: `${calibrationProgress}%` }}
@@ -274,11 +274,11 @@ export default function LSTMPredictor() {
       </div>
 
       {/* ── Multi-Pair Selector Strip ───────────────────────── */}
-      <div className="bg-white/5 backdrop-blur-xl rounded-2xl p-4 border border-white/10 shadow-lg">
+      <div className="bg-white backdrop-blur-xl rounded-2xl p-4 border border-outline shadow-lg">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-3">
           <div className="flex items-center gap-2">
             <span className="text-lg">🌐</span>
-            <span className="text-white font-bold text-sm">اختر زوج العملة للتنبؤ التفصيلي (15 زوجاً مدعوماً):</span>
+            <span className="text-ink font-bold text-sm">اختر زوج العملة للتنبؤ التفصيلي (15 زوجاً مدعوماً):</span>
           </div>
           {/* Filters */}
           <div className="flex items-center gap-2">
@@ -294,7 +294,7 @@ export default function LSTMPredictor() {
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   filterMode === f.id
                     ? 'bg-purple-600 text-white shadow'
-                    : 'bg-black/30 text-gray-400 hover:text-white hover:bg-white/10'
+                    : 'bg-surface-soft/70 text-muted hover:text-ink hover:bg-black/[0.06]'
                 }`}
               >
                 {f.label}
@@ -314,28 +314,28 @@ export default function LSTMPredictor() {
                 onClick={() => setSelectedSymbol(p.symbol)}
                 className={`flex-shrink-0 px-4 py-2.5 rounded-xl border text-right transition-all flex items-center gap-3 ${
                   isSelected
-                    ? 'bg-purple-600/30 border-purple-400 text-white shadow-lg shadow-purple-600/20 scale-105'
-                    : 'bg-black/30 border-white/5 text-gray-300 hover:bg-white/5 hover:border-white/20'
+                    ? 'bg-purple-600/30 border-purple-400 text-ink shadow-lg  scale-105'
+                    : 'bg-surface-soft/70 border-outline text-ink hover:bg-white hover:border-outline-strong'
                 }`}
               >
                 <div>
                   <div className="font-bold text-sm flex items-center gap-1.5">
                     <span>{p.display}</span>
                     <span className={`text-xs px-1.5 py-0.5 rounded font-black ${
-                      isBuy ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
+                      isBuy ? 'bg-emerald-500/20 text-emerald-700' : 'bg-red-500/20 text-red-700'
                     }`}>
                       {isBuy ? '▲ BUY' : '▼ SELL'}
                     </span>
                   </div>
-                  <div className="text-xs text-gray-400 font-mono mt-0.5">
+                  <div className="text-xs text-muted font-mono mt-0.5">
                     {p.current_price}
                   </div>
                 </div>
-                <div className="text-left border-r border-white/10 pr-2">
-                  <div className={`text-xs font-bold ${p.expected_pips >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                <div className="text-left border-r border-outline pr-2">
+                  <div className={`text-xs font-bold ${p.expected_pips >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                     {p.expected_pips >= 0 ? `+${p.expected_pips}` : p.expected_pips}p
                   </div>
-                  <div className="text-purple-300 text-[10px] font-semibold">{p.confidence}%</div>
+                  <div className="text-purple-700 text-[10px] font-semibold">{p.confidence}%</div>
                 </div>
               </button>
             );
@@ -348,42 +348,42 @@ export default function LSTMPredictor() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
           {/* Left Column: Metrics & Targets (1 col) */}
-          <div className="bg-white/5 backdrop-blur-xl rounded-3xl p-6 border border-white/10 shadow-xl flex flex-col justify-between">
+          <div className="bg-white backdrop-blur-xl rounded-3xl p-6 border border-outline shadow-xl flex flex-col justify-between">
             <div>
-              <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-4">
+              <div className="flex items-center justify-between pb-4 border-b border-outline mb-4">
                 <div>
-                  <h3 className="text-2xl font-black text-white flex items-center gap-2">
+                  <h3 className="text-2xl font-black text-ink flex items-center gap-2">
                     <span>{activePair.display}</span>
-                    <span className="text-sm font-normal text-gray-400">({activePair.symbol})</span>
+                    <span className="text-sm font-normal text-muted">({activePair.symbol})</span>
                   </h3>
-                  <div className="text-sm text-purple-300 font-medium">البيئة الفنية: {activePair.fsm_regime}</div>
+                  <div className="text-sm text-purple-700 font-medium">البيئة الفنية: {activePair.fsm_regime}</div>
                 </div>
                 <span className={`px-4 py-1.5 rounded-full text-sm font-black border ${
                   activePair.predicted_direction === 'BUY'
-                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
-                    : 'bg-red-500/20 border-red-400/50 text-red-300'
+                    ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-700'
+                    : 'bg-red-500/20 border-red-400/50 text-red-700'
                 }`}>
                   {activePair.predicted_direction === 'BUY' ? '▲ تنبؤ صاعد (BULLISH)' : '▼ تنبؤ هابط (BEARISH)'}
                 </span>
               </div>
 
               {/* Price Target Card */}
-              <div className="bg-black/40 rounded-2xl p-5 border border-purple-500/20 mb-4">
-                <div className="flex justify-between items-center text-xs text-gray-400 mb-2">
+              <div className="bg-surface-soft/85 rounded-2xl p-5 border border-purple-500/20 mb-4">
+                <div className="flex justify-between items-center text-xs text-muted mb-2">
                   <span>السعر اللحظي الحالي</span>
                   <span>الهدف السعري المتوقع (LSTM)</span>
                 </div>
                 <div className="flex justify-between items-baseline">
-                  <span className="text-xl font-mono text-gray-300">{activePair.current_price}</span>
+                  <span className="text-xl font-mono text-ink">{activePair.current_price}</span>
                   <span className={`text-2xl font-black font-mono ${
-                    activePair.predicted_direction === 'BUY' ? 'text-emerald-400' : 'text-red-400'
+                    activePair.predicted_direction === 'BUY' ? 'text-emerald-700' : 'text-red-700'
                   }`}>
                     {activePair.target_price}
                   </span>
                 </div>
-                <div className="mt-3 pt-3 border-t border-white/5 flex justify-between text-xs font-semibold">
-                  <span className="text-gray-400">التغير المتوقع:</span>
-                  <span className={activePair.expected_pips >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                <div className="mt-3 pt-3 border-t border-outline flex justify-between text-xs font-semibold">
+                  <span className="text-muted">التغير المتوقع:</span>
+                  <span className={activePair.expected_pips >= 0 ? 'text-emerald-700' : 'text-red-700'}>
                     {activePair.expected_pips >= 0 ? `+${activePair.expected_pips}` : activePair.expected_pips} نقطة (Pips)
                   </span>
                 </div>
@@ -391,21 +391,21 @@ export default function LSTMPredictor() {
 
               {/* Statistical Metrics */}
               <div className="grid grid-cols-2 gap-3 mb-4">
-                <div className="bg-black/20 rounded-xl p-3 border border-white/5">
-                  <div className="text-gray-400 text-xs">درجة الثقة النموذجية</div>
-                  <div className="text-lg font-bold text-purple-300">{activePair.confidence}%</div>
+                <div className="bg-surface-soft/50 rounded-xl p-3 border border-outline">
+                  <div className="text-muted text-xs">درجة الثقة النموذجية</div>
+                  <div className="text-lg font-bold text-purple-700">{activePair.confidence}%</div>
                 </div>
-                <div className="bg-black/20 rounded-xl p-3 border border-white/5">
-                  <div className="text-gray-400 text-xs">نسبة الإصابة (Hit Rate)</div>
-                  <div className="text-lg font-bold text-emerald-400">{activePair.hit_rate}%</div>
+                <div className="bg-surface-soft/50 rounded-xl p-3 border border-outline">
+                  <div className="text-muted text-xs">نسبة الإصابة (Hit Rate)</div>
+                  <div className="text-lg font-bold text-emerald-700">{activePair.hit_rate}%</div>
                 </div>
-                <div className="bg-black/20 rounded-xl p-3 border border-white/5">
-                  <div className="text-gray-400 text-xs">متوسط الخطأ MAE</div>
-                  <div className="text-lg font-mono text-blue-300">{activePair.mae}</div>
+                <div className="bg-surface-soft/50 rounded-xl p-3 border border-outline">
+                  <div className="text-muted text-xs">متوسط الخطأ MAE</div>
+                  <div className="text-lg font-mono text-blue-700">{activePair.mae}</div>
                 </div>
-                <div className="bg-black/20 rounded-xl p-3 border border-white/5">
-                  <div className="text-gray-400 text-xs">معامل R² الموضعي</div>
-                  <div className="text-lg font-mono text-pink-300">{activePair.r2_score}</div>
+                <div className="bg-surface-soft/50 rounded-xl p-3 border border-outline">
+                  <div className="text-muted text-xs">معامل R² الموضعي</div>
+                  <div className="text-lg font-mono text-pink-700">{activePair.r2_score}</div>
                 </div>
               </div>
             </div>
@@ -413,44 +413,44 @@ export default function LSTMPredictor() {
             {/* Recommendation Action */}
             <div className={`p-4 rounded-2xl border text-center font-bold text-sm ${
               activePair.action === 'CONSIDER_LONG'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700'
                 : activePair.action === 'CONSIDER_SHORT'
-                ? 'bg-red-500/10 border-red-500/30 text-red-300'
-                : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+                ? 'bg-red-500/10 border-red-500/30 text-red-700'
+                : 'bg-amber-500/10 border-amber-500/30 text-amber-700'
             }`}>
               إجراء التداول المقترح: {activePair.action}
             </div>
           </div>
 
           {/* Right Column: Dynamic Price Chart & Attention Heatmap (2 cols) */}
-          <div className="lg:col-span-2 bg-white/5 backdrop-blur-xl rounded-3xl p-6 border border-white/10 shadow-xl flex flex-col justify-between">
+          <div className="lg:col-span-2 bg-white backdrop-blur-xl rounded-3xl p-6 border border-outline shadow-xl flex flex-col justify-between">
             <div>
               {/* Chart Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-4 mb-4 pb-3 border-b border-white/10">
+              <div className="flex flex-wrap items-center justify-between gap-4 mb-4 pb-3 border-b border-outline">
                 <div className="flex items-center gap-2">
-                  <span className="text-white font-bold text-sm">مسار السعر الفعلي مقابل تنبؤ LSTM (مع نطاق الثقة 95%)</span>
+                  <span className="text-ink font-bold text-sm">مسار السعر الفعلي مقابل تنبؤ LSTM (مع نطاق الثقة 95%)</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="flex bg-black/40 rounded-xl p-1 border border-white/10 text-xs">
+                  <div className="flex bg-surface-soft/85 rounded-xl p-1 border border-outline text-xs">
                     {['M5', 'M15', 'H1', 'H4'].map(tf => (
                       <button
                         key={tf}
                         onClick={() => setTimeframe(tf)}
                         className={`px-3 py-1 rounded-lg font-bold transition-all ${
-                          timeframe === tf ? 'bg-purple-600 text-white shadow' : 'text-gray-400 hover:text-white'
+                          timeframe === tf ? 'bg-purple-600 text-white shadow' : 'text-muted hover:text-ink'
                         }`}
                       >
                         {tf}
                       </button>
                     ))}
                   </div>
-                  <div className="flex bg-black/40 rounded-xl p-1 border border-white/10 text-xs">
+                  <div className="flex bg-surface-soft/85 rounded-xl p-1 border border-outline text-xs">
                     {[30, 60, 90].map(lb => (
                       <button
                         key={lb}
                         onClick={() => setLookbackBars(lb)}
                         className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
-                          lookbackBars === lb ? 'bg-indigo-600 text-white shadow' : 'text-gray-400 hover:text-white'
+                          lookbackBars === lb ? 'bg-indigo-600 text-white shadow' : 'text-muted hover:text-ink'
                         }`}
                       >
                         {lb} شمعة
@@ -461,12 +461,12 @@ export default function LSTMPredictor() {
               </div>
 
               {/* Chart Canvas (SVG) */}
-              <div className="relative bg-black/40 rounded-2xl p-3 border border-purple-500/20 overflow-hidden">
+              <div className="relative bg-surface-soft/85 rounded-2xl p-3 border border-purple-500/20 overflow-hidden">
                 <svg viewBox={`0 0 ${svgW} ${svgH}`} className="w-full h-auto">
                   <defs>
                     <linearGradient id="bandGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0.25" />
-                      <stop offset="100%" stopColor="#3b82f6" stopOpacity="0.08" />
+                      <stop offset="0%" stopColor="#fe6e00" stopOpacity="0.25" />
+                      <stop offset="100%" stopColor="#3080ff" stopOpacity="0.08" />
                     </linearGradient>
                   </defs>
 
@@ -494,7 +494,7 @@ export default function LSTMPredictor() {
                   <polyline
                     points={actualPath}
                     fill="none"
-                    stroke="#a855f7"
+                    stroke="#ff8a33"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -504,7 +504,7 @@ export default function LSTMPredictor() {
                   <polyline
                     points={predictedPath}
                     fill="none"
-                    stroke="#06b6d4"
+                    stroke="#3080ff"
                     strokeWidth="2.2"
                     strokeDasharray="5,3"
                     strokeLinecap="round"
@@ -517,13 +517,13 @@ export default function LSTMPredictor() {
                         cx={toX(chartPoints.length - 1)}
                         cy={toY(chartPoints[chartPoints.length - 1].actual)}
                         r="5"
-                        fill="#a855f7"
+                        fill="#ff8a33"
                       />
                       <circle
                         cx={toX(chartPoints.length - 1)}
                         cy={toY(chartPoints[chartPoints.length - 1].actual)}
                         r="9"
-                        fill="#a855f7"
+                        fill="#ff8a33"
                         fillOpacity="0.3"
                         className="animate-ping"
                       />
@@ -532,32 +532,32 @@ export default function LSTMPredictor() {
                 </svg>
 
                 {/* Chart Legend */}
-                <div className="flex flex-wrap items-center justify-between text-xs text-gray-400 mt-2 px-2">
+                <div className="flex flex-wrap items-center justify-between text-xs text-muted mt-2 px-2">
                   <div className="flex items-center gap-4">
-                    <span className="flex items-center gap-1.5 text-purple-300">
+                    <span className="flex items-center gap-1.5 text-purple-700">
                       <span className="w-3 h-0.5 bg-purple-400 inline-block" /> السعر الفعلي (Actual)
                     </span>
-                    <span className="flex items-center gap-1.5 text-cyan-300">
+                    <span className="flex items-center gap-1.5 text-cyan-700">
                       <span className="w-3 h-0.5 bg-cyan-400 inline-block border-dashed border-b" /> تنبؤ LSTM (Predicted)
                     </span>
-                    <span className="flex items-center gap-1.5 text-indigo-300">
+                    <span className="flex items-center gap-1.5 text-indigo-700">
                       <span className="w-3 h-2 bg-purple-500/30 inline-block rounded-sm" /> نطاق الثقة 95% (Confidence Band)
                     </span>
                   </div>
-                  <div className="text-[11px] font-mono text-gray-500">
+                  <div className="text-[11px] font-mono text-muted">
                     Range: {minPrice} — {maxPrice}
                   </div>
                 </div>
               </div>
 
               {/* Attention Weights Heatmap Bar */}
-              <div className="mt-4 bg-black/30 rounded-xl p-3 border border-white/5">
-                <div className="flex justify-between items-center text-xs text-gray-400 mb-1.5">
+              <div className="mt-4 bg-surface-soft/70 rounded-xl p-3 border border-outline">
+                <div className="flex justify-between items-center text-xs text-muted mb-1.5">
                   <span className="flex items-center gap-1.5">
                     <span>⚡</span>
                     <span>أوزان الانتباه الزمني (Temporal Attention Heatmap):</span>
                   </span>
-                  <span className="text-[11px] text-purple-300">أعلى تركيز على الشموع الأخيرة (Breakout Focus)</span>
+                  <span className="text-[11px] text-purple-700">أعلى تركيز على الشموع الأخيرة (Breakout Focus)</span>
                 </div>
                 <div className="flex items-center gap-1 h-3 rounded-lg overflow-hidden bg-black/60 p-0.5">
                   {chartPoints.slice(-25).map((p, idx) => {
@@ -567,7 +567,7 @@ export default function LSTMPredictor() {
                         key={idx}
                         className="flex-1 h-full rounded-sm transition-all"
                         style={{
-                          backgroundColor: `rgba(168, 85, 247, ${Math.max(0.15, intensity)})`,
+                          backgroundColor: `rgba(255,138,51, ${Math.max(0.15, intensity)})`,
                         }}
                         title={`Bar ${p.bar}: Attention ${p.attention_weight}`}
                       />
@@ -578,14 +578,14 @@ export default function LSTMPredictor() {
             </div>
 
             {/* Multi-Horizon Prediction Cards (Bottom of Chart) */}
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-4 pt-4 border-t border-white/10">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mt-4 pt-4 border-t border-outline">
               {activePair.horizons.map((h, i) => (
-                <div key={i} className="bg-black/30 rounded-xl p-2.5 border border-white/5 text-center">
-                  <div className="text-[11px] text-gray-400 font-semibold">{h.horizon}</div>
-                  <div className={`text-sm font-black my-0.5 ${h.pips >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                <div key={i} className="bg-surface-soft/70 rounded-xl p-2.5 border border-outline text-center">
+                  <div className="text-[11px] text-muted font-semibold">{h.horizon}</div>
+                  <div className={`text-sm font-black my-0.5 ${h.pips >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                     {h.pips >= 0 ? `+${h.pips}` : h.pips}p
                   </div>
-                  <div className="text-[10px] text-purple-300">ثقة {h.conf}%</div>
+                  <div className="text-[10px] text-purple-700">ثقة {h.conf}%</div>
                 </div>
               ))}
             </div>
@@ -595,18 +595,18 @@ export default function LSTMPredictor() {
       )}
 
       {/* ── Multi-Pair Ranking & Radar Matrix (All 15 Pairs) ── */}
-      <div className="bg-white/5 backdrop-blur-xl rounded-3xl p-6 border border-white/10 shadow-xl">
+      <div className="bg-white backdrop-blur-xl rounded-3xl p-6 border border-outline shadow-xl">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
           <div>
-            <h3 className="text-xl font-bold text-white flex items-center gap-2">
+            <h3 className="text-xl font-bold text-ink flex items-center gap-2">
               <span>📊</span>
               <span>مصفوفة الرادار الشاملة لجميع أزواج الفوركس الـ 15 (Multi-Pair Prediction Matrix)</span>
             </h3>
-            <p className="text-gray-400 text-xs">
+            <p className="text-muted text-xs">
               ترتيب الفرص التداولية المكتشفة بالذكاء الاصطناعي وفقاً لدرجة قناعة وثقة النموذج (اضغط على أي زوج لعرض تفاصيله)
             </p>
           </div>
-          <div className="text-xs text-purple-300 bg-purple-500/10 border border-purple-500/30 px-3 py-1.5 rounded-xl font-bold">
+          <div className="text-xs text-purple-700 bg-purple-500/10 border border-purple-500/30 px-3 py-1.5 rounded-xl font-bold">
             مرتبة حسب أعلى ثقة إحصائية
           </div>
         </div>
@@ -614,7 +614,7 @@ export default function LSTMPredictor() {
         <div className="overflow-x-auto">
           <table className="w-full text-right text-sm">
             <thead>
-              <tr className="border-b border-white/10 text-gray-400 text-xs">
+              <tr className="border-b border-outline text-muted text-xs">
                 <th className="pb-3 px-3">الزوج</th>
                 <th className="pb-3 px-3">السعر الحالي</th>
                 <th className="pb-3 px-3">الاتجاه المتوقع</th>
@@ -627,7 +627,7 @@ export default function LSTMPredictor() {
                 <th className="pb-3 px-3">عرض</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5 font-medium">
+            <tbody className="divide-y divide-outline font-medium">
               {pairsData.map(p => {
                 const isSelected = p.symbol === selectedSymbol;
                 const isBuy = p.predicted_direction === 'BUY';
@@ -636,36 +636,36 @@ export default function LSTMPredictor() {
                     key={p.symbol}
                     onClick={() => setSelectedSymbol(p.symbol)}
                     className={`cursor-pointer transition-all ${
-                      isSelected ? 'bg-purple-600/20 text-white' : 'hover:bg-white/5 text-gray-300'
+                      isSelected ? 'bg-purple-600/20 text-ink' : 'hover:bg-white text-ink'
                     }`}
                   >
-                    <td className="py-3 px-3 font-bold text-white flex items-center gap-2">
+                    <td className="py-3 px-3 font-bold text-ink flex items-center gap-2">
                       <span>{p.display}</span>
                     </td>
                     <td className="py-3 px-3 font-mono">{p.current_price}</td>
                     <td className="py-3 px-3">
                       <span className={`px-2.5 py-1 rounded-lg text-xs font-black inline-flex items-center gap-1 ${
-                        isBuy ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'
+                        isBuy ? 'bg-emerald-500/20 text-emerald-700' : 'bg-red-500/20 text-red-700'
                       }`}>
                         {isBuy ? '▲ شراء (BUY)' : '▼ بيع (SELL)'}
                       </span>
                     </td>
-                    <td className="py-3 px-3 font-mono text-white">{p.target_price}</td>
-                    <td className={`py-3 px-3 font-bold ${p.expected_pips >= 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                    <td className="py-3 px-3 font-mono text-ink">{p.target_price}</td>
+                    <td className={`py-3 px-3 font-bold ${p.expected_pips >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
                       {p.expected_pips >= 0 ? `+${p.expected_pips}` : p.expected_pips} pips
                     </td>
-                    <td className="py-3 px-3 font-bold text-purple-300">{p.confidence}%</td>
-                    <td className="py-3 px-3 font-mono text-gray-400">{p.r2_score}</td>
-                    <td className="py-3 px-3 text-emerald-400">{p.hit_rate}%</td>
+                    <td className="py-3 px-3 font-bold text-purple-700">{p.confidence}%</td>
+                    <td className="py-3 px-3 font-mono text-muted">{p.r2_score}</td>
+                    <td className="py-3 px-3 text-emerald-700">{p.hit_rate}%</td>
                     <td className="py-3 px-3">
                       <span className={`px-2 py-0.5 rounded text-xs font-bold ${
-                        p.action === 'CONSIDER_LONG' ? 'text-emerald-400' : p.action === 'CONSIDER_SHORT' ? 'text-red-400' : 'text-amber-400'
+                        p.action === 'CONSIDER_LONG' ? 'text-emerald-700' : p.action === 'CONSIDER_SHORT' ? 'text-red-700' : 'text-amber-700'
                       }`}>
                         {p.action}
                       </span>
                     </td>
                     <td className="py-3 px-3">
-                      <button className="px-3 py-1 bg-white/10 hover:bg-white/20 rounded-lg text-xs text-white">
+                      <button className="px-3 py-1 bg-black/[0.06] hover:bg-black/[0.06] rounded-lg text-xs text-ink">
                         {isSelected ? 'محدد حالياً' : 'تحليل'}
                       </button>
                     </td>
@@ -678,28 +678,28 @@ export default function LSTMPredictor() {
       </div>
 
       {/* ── Advanced Neural Network Architecture ─────────────── */}
-      <div className="bg-white/5 backdrop-blur-xl rounded-3xl p-6 border border-white/10 shadow-xl">
-        <h3 className="text-xl font-bold text-white mb-2 flex items-center gap-2">
+      <div className="bg-white backdrop-blur-xl rounded-3xl p-6 border border-outline shadow-xl">
+        <h3 className="text-xl font-bold text-ink mb-2 flex items-center gap-2">
           <span>🏗️</span>
           <span>بنية الشبكة العصبية المعمارية (Bidirectional LSTM + Multi-Head Temporal Attention)</span>
         </h3>
-        <p className="text-gray-400 text-xs mb-6">
+        <p className="text-muted text-xs mb-6">
           تخطيط تدفق البيانات والميزات عبر طبقات الشبكة العصبية لتوليد التنبؤات متعددة الآفاق
         </p>
 
         <div className="grid grid-cols-2 md:grid-cols-7 gap-3 text-center">
           {[
-            { step: '1', title: 'Input Layer', desc: '60 Bars × 8 Features', color: 'border-blue-500/40 bg-blue-500/10 text-blue-300' },
-            { step: '2', title: 'Bi-LSTM Layer 1', desc: '128 Units (tanh)', color: 'border-purple-500/40 bg-purple-500/10 text-purple-300' },
-            { step: '3', title: 'LayerNorm & Dropout', desc: 'Dropout (0.2) + Norm', color: 'border-gray-500/40 bg-gray-500/10 text-gray-300' },
-            { step: '4', title: 'Temporal Attention', desc: '4-Head Attention', color: 'border-pink-500/40 bg-pink-500/10 text-pink-300' },
-            { step: '5', title: 'Bi-LSTM Layer 2', desc: '64 Units + Skip Conn', color: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-300' },
-            { step: '6', title: 'Dense Projection', desc: '32 Units (GELU)', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300' },
-            { step: '7', title: 'Multi-Horizon Head', desc: '5 Outputs (1,3,5,10,15)', color: 'border-amber-500/40 bg-amber-500/10 text-amber-300' },
+            { step: '1', title: 'Input Layer', desc: '60 Bars × 8 Features', color: 'border-blue-500/40 bg-blue-500/10 text-blue-700' },
+            { step: '2', title: 'Bi-LSTM Layer 1', desc: '128 Units (tanh)', color: 'border-purple-500/40 bg-purple-500/10 text-purple-700' },
+            { step: '3', title: 'LayerNorm & Dropout', desc: 'Dropout (0.2) + Norm', color: 'border-gray-500/40 bg-gray-500/10 text-ink' },
+            { step: '4', title: 'Temporal Attention', desc: '4-Head Attention', color: 'border-pink-500/40 bg-pink-500/10 text-pink-700' },
+            { step: '5', title: 'Bi-LSTM Layer 2', desc: '64 Units + Skip Conn', color: 'border-indigo-500/40 bg-indigo-500/10 text-indigo-700' },
+            { step: '6', title: 'Dense Projection', desc: '32 Units (GELU)', color: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700' },
+            { step: '7', title: 'Multi-Horizon Head', desc: '5 Outputs (1,3,5,10,15)', color: 'border-amber-500/40 bg-amber-500/10 text-amber-700' },
           ].map(l => (
             <div key={l.step} className={`p-4 rounded-2xl border ${l.color} flex flex-col justify-between shadow-md`}>
               <div className="text-xs font-black opacity-60 mb-1">المرحلة {l.step}</div>
-              <div className="font-bold text-sm text-white mb-1">{l.title}</div>
+              <div className="font-bold text-sm text-ink mb-1">{l.title}</div>
               <div className="text-[11px] opacity-80">{l.desc}</div>
             </div>
           ))}

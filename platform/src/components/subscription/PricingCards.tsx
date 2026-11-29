@@ -79,30 +79,30 @@ export default function PricingCards({ currentPlan }: PricingCardsProps) {
             key={plan.id}
             className={`relative flex flex-col rounded-3xl border p-8 backdrop-blur-xl transition-all duration-300 ${
               plan.popular
-                ? 'border-blue-500 bg-blue-950/10 shadow-[0_0_40px_rgba(59,130,246,0.15)] md:scale-105'
-                : 'border-slate-800 bg-slate-900/40 hover:border-slate-700'
+                ? 'border-blue-500 bg-blue-100/10 shadow-[0_0_40px_rgba(59,130,246,0.15)] md:scale-105'
+                : 'border-outline bg-white hover:border-outline'
             }`}
           >
             {plan.popular && (
-              <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-600 px-4 py-1 text-xs font-bold text-white shadow-md shadow-blue-500/20">
+              <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-600 px-4 py-1 text-xs font-bold text-white shadow-md ">
                 الأكثر شيوعاً
               </span>
             )}
 
             <div className="mb-6">
-              <h3 className="text-xl font-bold text-slate-100">{plan.name}</h3>
-              <p className="mt-2 text-xs text-slate-500 leading-relaxed">{plan.description}</p>
+              <h3 className="text-xl font-bold text-ink">{plan.name}</h3>
+              <p className="mt-2 text-xs text-muted leading-relaxed">{plan.description}</p>
               
               <div className="mt-4 flex items-baseline gap-1 text-right">
-                <span className="text-5xl font-black text-slate-100">{plan.price}</span>
-                <span className="text-sm text-slate-400">{plan.period}</span>
+                <span className="text-5xl font-black text-ink">{plan.price}</span>
+                <span className="text-sm text-muted">{plan.period}</span>
               </div>
             </div>
 
             <ul className="mb-8 flex-1 space-y-4 text-right">
               {plan.features.map((feature, idx) => (
-                <li key={idx} className="flex gap-3 text-sm text-slate-300">
-                  <Check className="h-5 w-5 flex-shrink-0 text-blue-400" />
+                <li key={idx} className="flex gap-3 text-sm text-ink">
+                  <Check className="h-5 w-5 flex-shrink-0 text-blue-700" />
                   <span>{feature}</span>
                 </li>
               ))}
@@ -113,10 +113,10 @@ export default function PricingCards({ currentPlan }: PricingCardsProps) {
               disabled={isCurrent || isLoading || loadingPlan !== null}
               className={`w-full rounded-2xl py-4 text-sm font-bold transition-all duration-300 flex items-center justify-center gap-2 ${
                 isCurrent
-                  ? 'bg-slate-800 text-slate-400 border border-slate-700 cursor-default'
+                  ? 'bg-white text-muted border border-outline cursor-default'
                   : plan.popular
-                  ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-lg shadow-blue-500/20 hover:from-blue-500 hover:to-cyan-500 hover:shadow-blue-500/30'
-                  : 'bg-slate-800 text-slate-200 border border-slate-700 hover:bg-slate-700'
+                  ? 'bg-gradient-to-r from-blue-600 to-cyan-600 text-white shadow-lg  hover:from-blue-500 hover:to-cyan-500 '
+                  : 'bg-white text-ink border border-outline hover:bg-surface-soft'
               }`}
             >
               {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}

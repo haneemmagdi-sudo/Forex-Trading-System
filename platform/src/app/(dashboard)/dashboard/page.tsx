@@ -16,7 +16,7 @@ export default async function DashboardPage() {
   const supabase = createServerClient()
   const user = await getUserByClerkId(clerkId)
   if (!user) {
-    return <div className="text-center py-20 text-slate-400">جاري تحميل حسابك...</div>
+    return <div className="text-center py-20 text-muted">جاري تحميل حسابك...</div>
   }
 
   // 1. جلب حساب MT5 النشط
@@ -32,16 +32,16 @@ export default async function DashboardPage() {
   if (!account) {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center space-y-6 max-w-lg mx-auto">
-        <div className="h-16 w-16 bg-blue-500/10 text-blue-400 rounded-2xl flex items-center justify-center border border-blue-500/20 text-3xl">
+        <div className="h-16 w-16 bg-blue-500/10 text-blue-700 rounded-2xl flex items-center justify-center border border-blue-500/20 text-3xl">
           🔌
         </div>
         <div>
-          <h2 className="text-2xl font-bold text-slate-100">يرجى ربط حساب MT5 أولاً</h2>
-          <p className="text-slate-400 mt-2">لتشغيل وكلاء الذكاء الاصطناعي ومراقبة صفقاتك، يجب عليك إدخال إعدادات حساب التداول وتثبيت الـ Agent.</p>
+          <h2 className="text-2xl font-bold text-ink">يرجى ربط حساب MT5 أولاً</h2>
+          <p className="text-muted mt-2">لتشغيل وكلاء الذكاء الاصطناعي ومراقبة صفقاتك، يجب عليك إدخال إعدادات حساب التداول وتثبيت الـ Agent.</p>
         </div>
         <Link
           href="/connect-mt5"
-          className="bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg shadow-blue-500/25 hover:from-blue-500 hover:to-cyan-500 transition-all duration-350"
+          className="bg-gradient-to-r from-blue-600 to-cyan-600 text-white font-bold px-8 py-3.5 rounded-xl shadow-lg hover:from-blue-500 hover:to-cyan-500 transition-all duration-350"
         >
           اذهب لصفحة الربط الآن
         </Link>
@@ -152,56 +152,56 @@ export default async function DashboardPage() {
       {/* == Quick Stats Grid == */}
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
         {/* Balance */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0c0f1d]/40 p-5 flex items-center justify-between">
+        <div className="rounded-2xl border border-outline bg-white p-5 flex items-center justify-between">
           <div className="space-y-1.5 text-right">
-            <span className="text-xs text-slate-500">رصيد الحساب (Balance)</span>
-            <h3 className="text-xl font-bold text-slate-100 font-mono">${balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</h3>
+            <span className="text-xs text-muted">رصيد الحساب (Balance)</span>
+            <h3 className="text-xl font-bold text-ink font-mono">${balance.toLocaleString('en-US', { minimumFractionDigits: 2 })}</h3>
           </div>
-          <div className="h-10 w-10 bg-blue-500/10 text-blue-400 rounded-xl flex items-center justify-center border border-blue-500/20">
+          <div className="h-10 w-10 bg-blue-500/10 text-blue-700 rounded-xl flex items-center justify-center border border-blue-500/20">
             <Wallet className="h-5 w-5" />
           </div>
         </div>
 
         {/* Equity */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0c0f1d]/40 p-5 flex items-center justify-between">
+        <div className="rounded-2xl border border-outline bg-white p-5 flex items-center justify-between">
           <div className="space-y-1.5 text-right">
-            <span className="text-xs text-slate-500">صافي الأصول (Equity)</span>
-            <h3 className="text-xl font-bold text-slate-100 font-mono">${equity.toLocaleString('en-US', { minimumFractionDigits: 2 })}</h3>
+            <span className="text-xs text-muted">صافي الأصول (Equity)</span>
+            <h3 className="text-xl font-bold text-ink font-mono">${equity.toLocaleString('en-US', { minimumFractionDigits: 2 })}</h3>
           </div>
-          <div className="h-10 w-10 bg-emerald-500/10 text-emerald-400 rounded-xl flex items-center justify-center border border-emerald-500/20">
+          <div className="h-10 w-10 bg-emerald-500/10 text-emerald-700 rounded-xl flex items-center justify-center border border-emerald-500/20">
             <DollarSign className="h-5 w-5" />
           </div>
         </div>
 
         {/* Open Trades */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0c0f1d]/40 p-5 flex items-center justify-between">
+        <div className="rounded-2xl border border-outline bg-white p-5 flex items-center justify-between">
           <div className="space-y-1.5 text-right">
-            <span className="text-xs text-slate-500">الصفقات المفتوحة</span>
-            <h3 className="text-xl font-bold text-slate-100 font-mono">{openTradesCount} صفقات</h3>
+            <span className="text-xs text-muted">الصفقات المفتوحة</span>
+            <h3 className="text-xl font-bold text-ink font-mono">{openTradesCount} صفقات</h3>
           </div>
-          <div className="h-10 w-10 bg-cyan-500/10 text-cyan-400 rounded-xl flex items-center justify-center border border-cyan-500/20">
+          <div className="h-10 w-10 bg-cyan-500/10 text-cyan-700 rounded-xl flex items-center justify-center border border-cyan-500/20">
             <TrendingUp className="h-5 w-5" />
           </div>
         </div>
 
         {/* Win Rate */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0c0f1d]/40 p-5 flex items-center justify-between">
+        <div className="rounded-2xl border border-outline bg-white p-5 flex items-center justify-between">
           <div className="space-y-1.5 text-right">
-            <span className="text-xs text-slate-500">معدل الصفقات الرابحة</span>
-            <h3 className="text-xl font-bold text-slate-100 font-mono">{winRate.toFixed(1)}%</h3>
+            <span className="text-xs text-muted">معدل الصفقات الرابحة</span>
+            <h3 className="text-xl font-bold text-ink font-mono">{winRate.toFixed(1)}%</h3>
           </div>
-          <div className="h-10 w-10 bg-purple-500/10 text-purple-400 rounded-xl flex items-center justify-center border border-purple-500/20">
+          <div className="h-10 w-10 bg-purple-500/10 text-purple-700 rounded-xl flex items-center justify-center border border-purple-500/20">
             <BarChart3 className="h-5 w-5" />
           </div>
         </div>
 
         {/* Max Drawdown */}
-        <div className="rounded-2xl border border-slate-800 bg-[#0c0f1d]/40 p-5 flex items-center justify-between">
+        <div className="rounded-2xl border border-outline bg-white p-5 flex items-center justify-between">
           <div className="space-y-1.5 text-right">
-            <span className="text-xs text-slate-500">التراجع الحالي (Drawdown)</span>
-            <h3 className="text-xl font-bold text-rose-400 font-mono">{drawdown.toFixed(2)}%</h3>
+            <span className="text-xs text-muted">التراجع الحالي (Drawdown)</span>
+            <h3 className="text-xl font-bold text-rose-700 font-mono">{drawdown.toFixed(2)}%</h3>
           </div>
-          <div className="h-10 w-10 bg-rose-500/10 text-rose-400 rounded-xl flex items-center justify-center border border-rose-500/20">
+          <div className="h-10 w-10 bg-rose-500/10 text-rose-700 rounded-xl flex items-center justify-center border border-rose-500/20">
             <ShieldAlert className="h-5 w-5" />
           </div>
         </div>
@@ -210,8 +210,8 @@ export default async function DashboardPage() {
       {/* == Agents Control Grid == */}
       <div>
         <div className="mb-4">
-          <h2 className="text-xl font-bold text-slate-200">التحكم في وكلاء الذكاء الاصطناعي</h2>
-          <p className="text-xs text-slate-500">تحكم بالوكلاء الأربعة كفريق متكامل أو قم بتخصيص تشغيل كل وكيل على حدة.</p>
+          <h2 className="text-xl font-bold text-ink">التحكم في وكلاء الذكاء الاصطناعي</h2>
+          <p className="text-xs text-muted">تحكم بالوكلاء الأربعة كفريق متكامل أو قم بتخصيص تشغيل كل وكيل على حدة.</p>
         </div>
         <AgentGrid agents={agents} isAgentOnline={isAgentOnline} />
       </div>

@@ -1,4 +1,14 @@
 import { useState } from 'react';
+import {
+  House, Building2, Activity, Table2, Microscope, Globe, Brain, Target, Bot,
+  MessagesSquare, Gem, Plug, LayoutDashboard, BrainCircuit, LineChart, Gamepad2,
+  FlaskConical, ChevronsLeft, ChevronsRight, Search,
+  type LucideIcon,
+} from 'lucide-react';
+import { ZoneTradeBrand, ZoneTradeMark } from './components/brand/ZoneTradeLogo';
+import LocalClock from './components/brand/LocalClock';
+import ApiTokenControl from './components/ApiTokenControl';
+import { useApiData, type Features } from './utils/useBackend';
 import DecisionMatrix from './components/advanced/DecisionMatrix';
 import LiveDashboard from './components/advanced/LiveDashboard';
 import AdvancedAnalytics from './components/advanced/AdvancedAnalytics';
@@ -16,65 +26,64 @@ import LSTMPredictor from './components/ml/LSTMPredictor';
 import ReinforcementLearning from './components/ml/ReinforcementLearning';
 import SentimentAnalysis from './components/ml/SentimentAnalysis';
 import TradingAgentsPage from './components/tradingagents/TradingAgentsPage';
-import ApiTokenControl from './components/ApiTokenControl';
-import { useApiData, type Features } from './utils/useBackend';
 
 // =====================================================================
 // تعريف مجموعات التبويبات (النظام المؤسسي السريع)
 // =====================================================================
-const TAB_GROUPS = [
+const TAB_GROUPS: { group: string; tabs: { id: string; label: string; icon: LucideIcon; isNew?: boolean }[] }[] = [
   {
-    group: '🏠 الرئيسية',
+    group: 'الرئيسية',
     tabs: [
-      { id: 'home', label: 'الصفحة الرئيسية', icon: '🏠' },
+      { id: 'home', label: 'الصفحة الرئيسية', icon: House },
     ],
   },
   {
-    group: '🏛️ شركة TradingAgents (Tauric Research)',
+    group: 'شركة TradingAgents',
     tabs: [
-      { id: 'tradingAgents', label: 'TradingAgents — شركة تداول LangGraph', icon: '🏛️', isNew: true },
+      { id: 'tradingAgents', label: 'TradingAgents — شركة تداول LangGraph', icon: Building2, isNew: true },
     ],
   },
   {
-    group: '📊 التحليل والإشارات',
+    group: 'التحليل والإشارات',
     tabs: [
-      { id: 'liveDash', label: 'لوحة المراقبة الحية', icon: '📈', isNew: true },
-      { id: 'pairsTable', label: 'جدول حالة الأزواج', icon: '📋', isNew: true },
-      { id: 'advancedAnalytics', label: 'التحليل المتقدم', icon: '🔬', isNew: true },
-      { id: 'openbb', label: 'بوابة بيانات OpenBB', icon: '🌐', isNew: true },
+      { id: 'liveDash', label: 'لوحة المراقبة الحية', icon: Activity, isNew: true },
+      { id: 'pairsTable', label: 'جدول حالة الأزواج', icon: Table2, isNew: true },
+      { id: 'advancedAnalytics', label: 'التحليل المتقدم', icon: Microscope, isNew: true },
+      { id: 'openbb', label: 'بوابة بيانات OpenBB', icon: Globe, isNew: true },
     ],
   },
   {
-    group: '🔍 نظام FSM',
+    group: 'نظام FSM',
     tabs: [
-      { id: 'matrix', label: 'مصفوفة القرار', icon: '🧠' },
+      { id: 'matrix', label: 'مصفوفة القرار', icon: Brain },
     ],
   },
   {
-    group: '🤖 وكلاء الذكاء الاصطناعي',
+    group: 'وكلاء الذكاء الاصطناعي',
     tabs: [
-      { id: 'commandCenter', label: 'مركز القيادة', icon: '🎯', isNew: true },
-      { id: 'aiAgents', label: 'وكلاء AI', icon: '🤖' },
-      { id: 'agentCommTab', label: 'التواصل مع الوكلاء', icon: '💬', isNew: true },
-      { id: 'smc', label: 'Smart Money Concepts', icon: '💎' },
-      { id: 'mt5', label: 'MT5 Integration', icon: '🔌' },
-      { id: 'aiDashboard', label: 'AI Dashboard', icon: '🖥️' },
+      { id: 'commandCenter', label: 'مركز القيادة', icon: Target, isNew: true },
+      { id: 'aiAgents', label: 'وكلاء AI', icon: Bot },
+      { id: 'agentCommTab', label: 'التواصل مع الوكلاء', icon: MessagesSquare, isNew: true },
+      { id: 'smc', label: 'Smart Money Concepts', icon: Gem },
+      { id: 'mt5', label: 'MT5 Integration', icon: Plug },
+      { id: 'aiDashboard', label: 'AI Dashboard', icon: LayoutDashboard },
     ],
   },
   {
-    group: '🧠 التعلم الآلي (المرحلة 5)',
+    group: 'التعلم الآلي (المرحلة 5)',
     tabs: [
-      { id: 'mlDashboard', label: 'لوحة ML', icon: '🤖', isNew: true },
-      { id: 'lstm', label: 'LSTM — التنبؤ بالأسعار', icon: '📡', isNew: true },
-      { id: 'rl', label: 'Reinforcement Learning', icon: '🎮', isNew: true },
-      { id: 'sentiment', label: 'تحليل المشاعر', icon: '🧪', isNew: true },
+      { id: 'mlDashboard', label: 'لوحة ML', icon: BrainCircuit, isNew: true },
+      { id: 'lstm', label: 'LSTM — التنبؤ بالأسعار', icon: LineChart, isNew: true },
+      { id: 'rl', label: 'Reinforcement Learning', icon: Gamepad2, isNew: true },
+      { id: 'sentiment', label: 'تحليل المشاعر', icon: FlaskConical, isNew: true },
     ],
   },
 ];
 
 export default function AppAdvanced() {
   const [activeTab, setActiveTab] = useState('home');
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  // Narrow screens start with the 64px rail; the full sidebar then overlays the content
+  const [sidebarOpen, setSidebarOpen] = useState(() => typeof window === 'undefined' || window.innerWidth >= 1024);
   const [searchQuery, setSearchQuery] = useState('');
 
   // صفحتان تبقيان مخفيتين حتى يُشغَّل مفتاحهما في الخادم
@@ -86,7 +95,7 @@ export default function AppAdvanced() {
 
   const filteredGroups = searchQuery
     ? [{
-        group: '🔎 نتائج البحث',
+        group: 'نتائج البحث',
         tabs: allTabs.filter(t =>
           t.label.includes(searchQuery) || t.id.toLowerCase().includes(searchQuery.toLowerCase())
         ),
@@ -118,132 +127,144 @@ export default function AppAdvanced() {
     }
   };
 
+  const ActiveIcon = activeTabInfo?.icon ?? House;
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-purple-950 to-slate-950 flex" dir="rtl">
+    <div className="min-h-screen bg-paper text-ink flex" dir="rtl">
 
       {/* ====================================================
-          SIDEBAR
+          SIDEBAR — dark frosted glass shell
       ==================================================== */}
-      <aside className={`flex-shrink-0 bg-black/60 backdrop-blur-xl border-l border-purple-500/20 flex flex-col transition-all duration-300 ${sidebarOpen ? 'w-64' : 'w-16'} sticky top-0 h-screen overflow-hidden`}>
+      {sidebarOpen && <div className="w-16 flex-shrink-0 lg:hidden" aria-hidden="true" />}
+      <aside className={`shell-glass flex-shrink-0 border-l flex flex-col transition-all duration-300 ${sidebarOpen ? 'w-64 max-lg:fixed max-lg:right-0 max-lg:shadow-xl' : 'w-16'} sticky top-0 h-screen overflow-hidden z-40`}>
 
-        {/* Sidebar Header */}
-        <div className="flex items-center justify-between p-4 border-b border-purple-500/20 flex-shrink-0">
-          {sidebarOpen && (
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-8 h-8 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center flex-shrink-0 shadow-lg shadow-purple-500/30">
-                <span className="text-sm">🧠</span>
-              </div>
-              <div className="min-w-0">
-                <div className="text-white font-bold text-sm truncate">Quantum FSM Pro</div>
-                <div className="text-purple-400 text-xs">V4.2 Elite</div>
-              </div>
-            </div>
+        {/* Brand */}
+        <div className="h-16 flex items-center justify-between px-4 border-b border-white/10 flex-shrink-0">
+          {sidebarOpen ? (
+            <ZoneTradeBrand tone="shell" size="sm" />
+          ) : (
+            <ZoneTradeMark size={32} className="flex-shrink-0" />
           )}
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/10 transition-all flex-shrink-0"
-          >
-            {sidebarOpen ? '◀' : '▶'}
-          </button>
+          {sidebarOpen && (
+            <button
+              onClick={() => setSidebarOpen(false)}
+              aria-label="طي الشريط الجانبي"
+              className="h-8 w-8 grid place-items-center rounded-lg text-white/70 hover:text-white hover:bg-primary transition-colors flex-shrink-0"
+            >
+              <ChevronsRight className="h-4 w-4" />
+            </button>
+          )}
         </div>
+        {!sidebarOpen && (
+          <button
+            onClick={() => setSidebarOpen(true)}
+            aria-label="توسيع الشريط الجانبي"
+            className="mx-auto mt-3 h-9 w-9 grid place-items-center rounded-lg text-white/70 hover:text-white hover:bg-primary transition-colors flex-shrink-0"
+          >
+            <ChevronsLeft className="h-4 w-4" />
+          </button>
+        )}
 
         {/* Search */}
         {sidebarOpen && (
-          <div className="p-3 border-b border-white/5 flex-shrink-0">
-            <input
-              type="text"
-              placeholder="🔎 بحث..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="w-full bg-black/30 border border-white/10 text-white text-sm rounded-xl px-3 py-2 focus:outline-none focus:border-purple-400 placeholder-gray-600"
-            />
+          <div className="p-3 flex-shrink-0">
+            <div className="relative">
+              <Search className="absolute top-1/2 -translate-y-1/2 end-3 h-4 w-4 text-white/55 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="بحث..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="shell-input w-full pe-9"
+              />
+            </div>
           </div>
         )}
 
         {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto py-2 scrollbar-hide">
+        <nav className="flex-1 overflow-y-auto py-2 px-2 scrollbar-hide">
           {filteredGroups.map((group, gi) => (
-            <div key={gi} className="mb-1">
-              {/* Group Header */}
+            <div key={gi} className="mb-3">
               {sidebarOpen && (
-                <div className="px-3 py-1.5 text-xs font-bold text-gray-600 uppercase tracking-wider">
+                <div className="px-3 pb-1.5 text-[11px] font-semibold text-white/50 uppercase tracking-wider">
                   {group.group}
                 </div>
               )}
 
-              {/* Tabs */}
-              {group.tabs.map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => { setActiveTab(tab.id); setSearchQuery(''); }}
-                  title={!sidebarOpen ? tab.label : undefined}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 transition-all duration-200 relative ${
-                    activeTab === tab.id
-                      ? 'bg-purple-500/20 text-purple-300'
-                      : 'text-gray-400 hover:text-white hover:bg-white/5'
-                  }`}
-                >
-                  {/* Active Indicator */}
-                  {activeTab === tab.id && (
-                    <div className="absolute right-0 top-1 bottom-1 w-0.5 bg-purple-400 rounded-full" />
-                  )}
-
-                  <span className="text-base flex-shrink-0">{tab.icon}</span>
-
-                  {sidebarOpen && (
-                    <span className="text-sm font-medium truncate flex-1 text-right">{tab.label}</span>
-                  )}
-
-                  {sidebarOpen && (tab as any).isNew && (
-                    <span className="text-xs bg-purple-500/30 text-purple-300 px-1.5 py-0.5 rounded-full flex-shrink-0">جديد</span>
-                  )}
-                </button>
-              ))}
-
-              {/* Group Separator */}
-              {gi < filteredGroups.length - 1 && (
-                <div className="mx-3 my-1 border-b border-white/5" />
-              )}
+              <div className="space-y-0.5">
+                {group.tabs.map(tab => {
+                  const Icon = tab.icon;
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      onClick={() => { setActiveTab(tab.id); setSearchQuery(''); }}
+                      title={!sidebarOpen ? tab.label : undefined}
+                      aria-current={active ? 'page' : undefined}
+                      className={`w-full flex items-center gap-3 rounded-lg px-3 py-1.5 transition-colors duration-150 ${
+                        active
+                          ? 'bg-primary text-white'
+                          : 'text-white/70 hover:text-white hover:bg-primary'
+                      } ${sidebarOpen ? '' : 'justify-center px-0 h-9'}`}
+                    >
+                      <Icon className="h-4 w-4 flex-shrink-0" strokeWidth={1.9} />
+                      {sidebarOpen && (
+                        <span className="text-[13px] font-bold truncate flex-1 text-right">{tab.label}</span>
+                      )}
+                      {sidebarOpen && tab.isNew && (
+                        <span className="text-[11px] font-semibold bg-white/20 text-white px-1.5 py-0.5 rounded-full flex-shrink-0">جديد</span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           ))}
         </nav>
 
-        {/* Sidebar Footer */}
+        {/* Footer */}
         {sidebarOpen && (
-          <div className="p-3 border-t border-white/5 flex-shrink-0">
-            <div className="text-center text-gray-600 text-xs">
-              ⚡ Blessing Pro V4.2 Elite Fixed
+          <div className="p-3 border-t border-white/10 flex-shrink-0 space-y-2">
+            <button
+              onClick={() => setActiveTab('liveDash')}
+              className="w-full h-10 rounded-md bg-primary text-white text-sm font-semibold uppercase tracking-wide hover:bg-primary-strong transition-colors"
+            >
+              لوحة المراقبة الحية
+            </button>
+            <div className="text-center text-white/50 text-[11px] tracking-[0.2em] uppercase font-brand" dir="ltr">
+              Zone Trade · Magdi Yousif
             </div>
           </div>
         )}
       </aside>
 
       {/* ====================================================
-          MAIN CONTENT
+          MAIN
       ==================================================== */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
 
-        {/* Top Bar */}
-        <header className="bg-black/30 backdrop-blur-xl border-b border-purple-500/20 flex-shrink-0 sticky top-0 z-30">
-          <div className="px-6 py-3 flex items-center justify-between gap-4">
-            {/* Breadcrumb */}
+        {/* Top bar — frosted shell with the local clock */}
+        <header className="shell-glass border-b flex-shrink-0 sticky top-0 z-30 h-16">
+          <div className="h-full px-6 grid grid-cols-[1fr_auto_1fr] items-center gap-4">
+            {/* Breadcrumb (start) */}
             <div className="flex items-center gap-2 min-w-0">
-              <span className="text-gray-600 text-sm hidden md:block">Quantum FSM Pro</span>
-              <span className="text-gray-700 hidden md:block">/</span>
-              <span className="text-white text-sm font-semibold truncate">
-                {activeTabInfo?.icon} {activeTabInfo?.label || 'الصفحة الرئيسية'}
+              <ActiveIcon className="h-4 w-4 text-[#ff8a33] flex-shrink-0" strokeWidth={2} />
+              <span className="text-white/60 text-xs font-semibold uppercase tracking-wider hidden md:block font-brand" dir="ltr">Zone Trade</span>
+              <span className="text-white/30 hidden md:block">/</span>
+              <span className="text-white text-sm font-bold truncate">
+                {activeTabInfo?.label || 'الصفحة الرئيسية'}
               </span>
             </div>
 
-            {/* Status Badges */}
-            <div className="flex items-center gap-2 flex-shrink-0">
+            {/* Local clock (center) */}
+            <LocalClock />
+
+            {/* Status (end) */}
+            <div className="flex items-center gap-2 justify-self-end">
               <ApiTokenControl />
-              <div className="hidden md:flex items-center gap-1.5 px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-lg">
-                <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-                <span className="text-emerald-400 text-xs font-semibold">V4.2 Elite</span>
-              </div>
-              <div className="hidden md:flex items-center gap-1.5 px-3 py-1 bg-purple-500/10 border border-purple-500/20 rounded-lg">
-                <span className="text-purple-400 text-xs font-semibold">🏅 1884 سطر</span>
+              <div className="hidden md:flex items-center gap-1.5 px-3 h-8 bg-white/10 border border-white/10 rounded-md">
+                <span className="w-1.5 h-1.5 bg-[#00c758] rounded-full animate-pulse" />
+                <span className="text-white text-xs font-semibold uppercase tracking-wider">V4.2 Elite</span>
               </div>
             </div>
           </div>
@@ -251,15 +272,15 @@ export default function AppAdvanced() {
 
         {/* Page Content */}
         <main className="flex-1 overflow-y-auto p-6">
-          <div className="max-w-7xl mx-auto animate-fadeIn">
+          <div className="max-w-[1400px] mx-auto animate-fadeIn">
             {renderContent()}
           </div>
         </main>
 
         {/* Footer */}
-        <footer className="bg-black/20 border-t border-purple-500/10 py-3 px-6 flex-shrink-0">
-          <p className="text-center text-gray-600 text-xs">
-            ⚡ Quantum FSM Grid Pro — نظام تداول متقدم من الجيل الثالث | FSM + AI Voting + Smart Grid + AI Agents
+        <footer className="border-t border-outline py-3 px-6 flex-shrink-0">
+          <p className="text-center text-muted text-xs">
+            Zone Trade — <span dir="ltr" className="font-brand font-semibold tracking-wider">Magdi Yousif</span> · نظام تداول متقدم | FSM + AI Voting + Smart Grid + AI Agents
           </p>
         </footer>
       </div>

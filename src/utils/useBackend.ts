@@ -196,14 +196,14 @@ export function useApiData<T>(endpoint: string, refreshMs = 10_000) {
 
 export function agentStatusColor(status: string): string {
   const map: Record<string, string> = {
-    RUNNING: 'text-emerald-400',
-    IDLE:    'text-yellow-400',
-    PAUSED:  'text-blue-400',
-    STOPPED: 'text-gray-400',
-    ERROR:   'text-red-400',
-    OFFLINE: 'text-gray-600',
+    RUNNING: 'text-emerald-700',
+    IDLE:    'text-yellow-700',
+    PAUSED:  'text-blue-700',
+    STOPPED: 'text-muted',
+    ERROR:   'text-red-700',
+    OFFLINE: 'text-muted',
   };
-  return map[status] ?? 'text-gray-400';
+  return map[status] ?? 'text-muted';
 }
 
 export function agentStatusBg(status: string): string {
@@ -211,9 +211,9 @@ export function agentStatusBg(status: string): string {
     RUNNING: 'bg-emerald-500/10 border-emerald-500/30',
     IDLE:    'bg-yellow-500/10 border-yellow-500/30',
     PAUSED:  'bg-blue-500/10 border-blue-500/30',
-    STOPPED: 'bg-gray-500/10 border-gray-500/30',
+    STOPPED: 'bg-surface-soft border-outline',
     ERROR:   'bg-red-500/10 border-red-500/30',
-    OFFLINE: 'bg-gray-900/50 border-gray-700/30',
+    OFFLINE: 'bg-white border-outline',
   };
-  return map[status] ?? 'bg-gray-500/10 border-gray-500/30';
+  return map[status] ?? 'bg-surface-soft border-outline';
 }

@@ -29,11 +29,11 @@ const AGENT_PROFILES = {
     icon: '🔍',
     color: 'blue',
     desc: 'مراقب حركة السعر، كتل الأوامر (Order Blocks)، الفجوات السعرية (FVG)، وتوليد إشارات الدخول.',
-    bgColor: 'from-blue-500/10 to-cyan-500/5',
+    bgColor: 'from-orange-500/10 to-orange-500/5',
     borderColor: 'border-blue-500/30',
-    textColor: 'text-blue-300',
+    textColor: 'text-blue-700',
     accentColor: 'bg-blue-500',
-    badgeBg: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+    badgeBg: 'bg-blue-500/20 text-blue-700 border-blue-500/30',
     suggestions: [
       'ما هو التحليل الفني لزوج EURUSD حالياً؟',
       'هل توجد أي كتل أوامر (Order Blocks) قوية مرصودة؟',
@@ -47,11 +47,11 @@ const AGENT_PROFILES = {
     icon: '⚡',
     color: 'emerald',
     desc: 'المسؤول عن إرسال الأوامر لـ MetaTrader 5، حساب حجم اللوت الأمثل، وإدارة سبريد الدخول.',
-    bgColor: 'from-emerald-500/10 to-teal-500/5',
+    bgColor: 'from-emerald-500/10 to-orange-500/5',
     borderColor: 'border-emerald-500/30',
-    textColor: 'text-emerald-300',
+    textColor: 'text-emerald-700',
     accentColor: 'bg-emerald-500',
-    badgeBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+    badgeBg: 'bg-emerald-500/20 text-emerald-700 border-emerald-500/30',
     suggestions: [
       'ما هي قواعد إدارة المخاطر وحجم اللوت المطبقة الآن؟',
       'هل هناك عوائق أو انزلاقات سعرية تمنع التنفيذ حالياً؟',
@@ -67,9 +67,9 @@ const AGENT_PROFILES = {
     desc: 'الحارس الأمين للصفقات المفتوحة، تعديل الستوب لوس ديناميكياً (Trailing Stop) وتأمين الربح.',
     bgColor: 'from-orange-500/10 to-amber-500/5',
     borderColor: 'border-orange-500/30',
-    textColor: 'text-orange-300',
+    textColor: 'text-orange-700',
     accentColor: 'bg-orange-500',
-    badgeBg: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
+    badgeBg: 'bg-orange-500/20 text-orange-700 border-orange-500/30',
     suggestions: [
       'ما هي حالة التراجع (Drawdown) الحالية للحساب؟',
       'هل قمت بتفعيل وقف الخسارة المتحرك (Trailing Stop) لأي صفقة؟',
@@ -85,9 +85,9 @@ const AGENT_PROFILES = {
     desc: 'محلل صفقات المحفظة التاريخية باستخدام التعلم الآلي وتحديث أوزان المؤشرات.',
     bgColor: 'from-purple-500/10 to-violet-500/5',
     borderColor: 'border-purple-500/30',
-    textColor: 'text-purple-300',
+    textColor: 'text-purple-700',
     accentColor: 'bg-purple-500',
-    badgeBg: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+    badgeBg: 'bg-purple-500/20 text-purple-700 border-purple-500/30',
     suggestions: [
       'ما هي دقة نموذج التعلم الآلي (GradientBoosting) الأخيرة؟',
       'ما هو Regime السوق الأكثر ربحية بناءً على تحليلك التاريخي؟',
@@ -103,9 +103,9 @@ const AGENT_PROFILES = {
     desc: 'فاحص البيانات الاقتصادية الكبرى، تفعيل درع الأخبار لحظر التداول وقت التقلبات الحادة.',
     bgColor: 'from-pink-500/10 to-rose-500/5',
     borderColor: 'border-pink-500/30',
-    textColor: 'text-pink-300',
+    textColor: 'text-pink-700',
     accentColor: 'bg-pink-500',
-    badgeBg: 'bg-pink-500/20 text-pink-300 border-pink-500/30',
+    badgeBg: 'bg-pink-500/20 text-pink-700 border-pink-500/30',
     suggestions: [
       'هل توجد أخبار عالية التأثير (HIGH Impact) مرتقبة اليوم؟',
       'ما هو مؤشر معنويات الأخبار الحالي لزوج EURUSD؟',
@@ -119,11 +119,11 @@ const AGENT_PROFILES = {
     icon: '🎯',
     color: 'teal',
     desc: 'تصميم استراتيجيات دخول دقيقة باستخدام SMC، حساب حجم اللوت الأمثل، وتحديد SL/TP هندسياً.',
-    bgColor: 'from-teal-500/10 to-cyan-500/5',
+    bgColor: 'from-orange-500/10 to-orange-500/5',
     borderColor: 'border-teal-500/30',
-    textColor: 'text-teal-300',
+    textColor: 'text-teal-700',
     accentColor: 'bg-teal-500',
-    badgeBg: 'bg-teal-500/20 text-teal-300 border-teal-500/30',
+    badgeBg: 'bg-teal-500/20 text-teal-700 border-teal-500/30',
     suggestions: [
       'صمّم لي استراتيجية دخول كاملة لأفضل زوج عملات الآن مع SL وTP محددين.',
       'ما هو حجم اللوت الأمثل للصفقة القادمة بناءً على رصيدي الحالي؟',
@@ -354,11 +354,11 @@ export default function AgentCommunication() {
     >
       {/* ── Drag-Over Overlay ──────────────────────────────────────── */}
       {isDragOver && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-purple-900/40 backdrop-blur-sm border-4 border-dashed border-purple-400/60 pointer-events-none">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-purple-100/40 backdrop-blur-sm border-4 border-dashed border-purple-400/60 pointer-events-none">
           <div className="text-center">
             <div className="text-6xl mb-4">📂</div>
-            <p className="text-white font-bold text-2xl">أفلت الملف هنا لرفعه</p>
-            <p className="text-purple-300 text-sm mt-2">سيتم إرساله إلى {activeProfile.name} للمراجعة</p>
+            <p className="text-ink font-bold text-2xl">أفلت الملف هنا لرفعه</p>
+            <p className="text-purple-700 text-sm mt-2">سيتم إرساله إلى {activeProfile.name} للمراجعة</p>
           </div>
         </div>
       )}
@@ -375,19 +375,19 @@ export default function AgentCommunication() {
 
       {/* ── Agent Sidebar ──────────────────────────────────────────── */}
       <div className="lg:col-span-4 flex flex-col gap-3">
-        <div className="bg-black/40 border border-purple-500/20 rounded-2xl p-5 backdrop-blur-xl">
-          <h3 className="text-white font-bold text-lg mb-2 flex items-center gap-2">
+        <div className="bg-surface-soft/85 border border-purple-500/20 rounded-2xl p-5 backdrop-blur-xl">
+          <h3 className="text-ink font-bold text-lg mb-2 flex items-center gap-2">
             <span>🤖</span> فريق الوكلاء الذكي
           </h3>
-          <p className="text-gray-400 text-xs leading-relaxed">
+          <p className="text-muted text-xs leading-relaxed">
             اضغط على أي وكيل لبدء محادثة مباشرة معه. يمكنك أيضاً رفع تقارير أو مقالات أو ملفات بيانات ليقوموا بمراجعتها والتعلم منها.
           </p>
           {/* Upload hint box */}
           <div className="mt-3 p-3 rounded-xl bg-purple-500/5 border border-purple-500/15 flex items-start gap-2">
-            <span className="text-purple-400 text-lg mt-0.5">📎</span>
+            <span className="text-purple-700 text-lg mt-0.5">📎</span>
             <div>
-              <p className="text-purple-300 text-xs font-semibold mb-0.5">رفع ملفات للوكلاء</p>
-              <p className="text-gray-500 text-[10px] leading-relaxed">
+              <p className="text-purple-700 text-xs font-semibold mb-0.5">رفع ملفات للوكلاء</p>
+              <p className="text-muted text-[10px] leading-relaxed">
                 PDF، Word، Excel، CSV، TXT، Markdown، Python، JSON وغيرها.
                 اسحب وأفلت الملف في أي مكان أو اضغط على أيقونة 📎 في شريط الإرسال.
               </p>
@@ -405,18 +405,18 @@ export default function AgentCommunication() {
                 className={`w-full text-right p-4 rounded-2xl border transition-all duration-300 flex items-start gap-4 ${
                   isSelected
                     ? `${p.bgColor} ${p.borderColor} shadow-lg shadow-${p.color}-500/5`
-                    : 'bg-black/20 border-white/5 hover:bg-white/5 text-gray-400 hover:text-white'
+                    : 'bg-surface-soft/50 border-outline hover:bg-white text-muted hover:text-ink'
                 }`}
               >
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br from-black/40 to-black/80 border ${isSelected ? p.borderColor : 'border-white/10'} flex items-center justify-center text-2xl flex-shrink-0 shadow-inner`}>
+                <div className={`w-12 h-12 rounded-xl bg-gradient-to-br from-black/40 to-black/80 border ${isSelected ? p.borderColor : 'border-outline'} flex items-center justify-center text-2xl flex-shrink-0 shadow-inner`}>
                   {p.icon}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <span className="text-white font-bold text-sm">{p.name}</span>
+                    <span className="text-ink font-bold text-sm">{p.name}</span>
                     <span className={`text-[10px] px-2 py-0.5 rounded-full border ${p.badgeBg}`}>{p.role}</span>
                   </div>
-                  <p className="text-gray-500 text-xs truncate mt-1 leading-normal">{p.desc}</p>
+                  <p className="text-muted text-xs truncate mt-1 leading-normal">{p.desc}</p>
                 </div>
               </button>
             );
@@ -425,18 +425,18 @@ export default function AgentCommunication() {
       </div>
 
       {/* ── Chat Area ──────────────────────────────────────────────── */}
-      <div className="lg:col-span-8 bg-black/40 border border-purple-500/20 rounded-3xl flex flex-col backdrop-blur-xl overflow-hidden relative min-h-[500px]">
+      <div className="lg:col-span-8 bg-surface-soft/85 border border-purple-500/20 rounded-3xl flex flex-col backdrop-blur-xl overflow-hidden relative min-h-[500px]">
 
         {/* Chat Header */}
         <div className={`p-4 border-b border-purple-500/20 flex items-center justify-between bg-gradient-to-l ${activeProfile.bgColor}`}>
           <div className="flex items-center gap-3">
             <span className="text-3xl">{activeProfile.icon}</span>
             <div>
-              <h4 className="text-white font-bold text-sm flex items-center gap-2">
+              <h4 className="text-ink font-bold text-sm flex items-center gap-2">
                 {activeProfile.name}
                 <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
               </h4>
-              <p className="text-gray-400 text-xs mt-0.5">{activeProfile.role} · متصل حالياً</p>
+              <p className="text-muted text-xs mt-0.5">{activeProfile.role} · متصل حالياً</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -444,7 +444,7 @@ export default function AgentCommunication() {
             <button
               onClick={() => fileInputRef.current?.click()}
               title="رفع ملف للوكيل (PDF، Word، CSV، TXT، ...)"
-              className="px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-purple-500/20 hover:border-purple-500/30 text-xs text-gray-400 hover:text-purple-300 transition-all flex items-center gap-1.5 group"
+              className="px-3 py-1.5 rounded-xl border border-outline bg-white hover:bg-purple-500/20 hover:border-purple-500/30 text-xs text-muted hover:text-purple-700 transition-all flex items-center gap-1.5 group"
             >
               <svg className="w-3.5 h-3.5 group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
@@ -453,7 +453,7 @@ export default function AgentCommunication() {
             </button>
             <button
               onClick={() => setConversations(prev => ({ ...prev, [selectedAgent]: [prev[selectedAgent][0]] }))}
-              className="px-3 py-1.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10 text-xs text-gray-400 hover:text-white transition-all flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl border border-outline bg-white hover:bg-black/[0.06] text-xs text-muted hover:text-ink transition-all flex items-center gap-1.5"
               title="مسح سجل المحادثة"
             >
               🧹 مسح
@@ -472,7 +472,7 @@ export default function AgentCommunication() {
               >
                 {/* Avatar */}
                 <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-lg flex-shrink-0 ${
-                  isUser ? 'bg-purple-600/30 border border-purple-500/30' : `bg-black/35 border ${activeProfile.borderColor}`
+                  isUser ? 'bg-purple-600/30 border border-purple-500/30' : `bg-surface-soft/85 border ${activeProfile.borderColor}`
                 }`}>
                   {isUser ? '👤' : activeProfile.icon}
                 </div>
@@ -480,23 +480,23 @@ export default function AgentCommunication() {
                 {/* Bubble */}
                 <div className={`rounded-2xl p-4 text-sm leading-relaxed ${
                   isUser
-                    ? 'bg-purple-600/20 border border-purple-500/30 text-purple-100 rounded-tr-none'
-                    : 'bg-white/5 border border-white/10 text-gray-200 rounded-tl-none'
+                    ? 'bg-purple-600/20 border border-purple-500/30 text-purple-700 rounded-tr-none'
+                    : 'bg-white border border-outline text-ink rounded-tl-none'
                 }`}>
                   <p className="whitespace-pre-line">{msg.text}</p>
 
                   {/* Attachment badge */}
                   {msg.attachment && (
-                    <div className="mt-2.5 flex items-center gap-2 px-3 py-2 rounded-xl bg-black/30 border border-white/10 w-fit">
+                    <div className="mt-2.5 flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-soft/70 border border-outline w-fit">
                       <span className="text-base">{getFileEmoji(msg.attachment.name)}</span>
                       <div>
-                        <p className="text-xs text-gray-300 font-medium truncate max-w-[180px]">{msg.attachment.name}</p>
-                        <p className="text-[10px] text-gray-500">{formatBytes(msg.attachment.size)}</p>
+                        <p className="text-xs text-ink font-medium truncate max-w-[180px]">{msg.attachment.name}</p>
+                        <p className="text-[10px] text-muted">{formatBytes(msg.attachment.size)}</p>
                       </div>
                     </div>
                   )}
 
-                  <span className="text-[9px] text-gray-500 block text-left mt-2 font-mono">
+                  <span className="text-[9px] text-muted block text-left mt-2 font-mono">
                     {msg.timestamp.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
@@ -507,10 +507,10 @@ export default function AgentCommunication() {
           {/* Thinking Indicator */}
           {loading && (
             <div className="flex gap-3 max-w-[85%] ml-auto">
-              <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-lg flex-shrink-0 bg-black/35 border ${activeProfile.borderColor}`}>
+              <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-lg flex-shrink-0 bg-surface-soft/85 border ${activeProfile.borderColor}`}>
                 {activeProfile.icon}
               </div>
-              <div className="bg-white/5 border border-white/10 rounded-2xl rounded-tl-none p-4 text-sm text-gray-400 flex items-center gap-2">
+              <div className="bg-white border border-outline rounded-2xl rounded-tl-none p-4 text-sm text-muted flex items-center gap-2">
                 <span>جاري معالجة طلبك وكتابة الرد</span>
                 <span className="flex gap-1">
                   <span className="w-1.5 h-1.5 bg-gray-500 rounded-full animate-bounce delay-100" />
@@ -524,15 +524,15 @@ export default function AgentCommunication() {
         </div>
 
         {/* Suggested Questions */}
-        <div className="px-4 pt-3 pb-2 bg-black/20 border-t border-purple-500/10">
-          <div className="text-gray-500 text-xs font-bold mb-2">💡 أسئلة مقترحة سريعة:</div>
+        <div className="px-4 pt-3 pb-2 bg-surface-soft/50 border-t border-purple-500/10">
+          <div className="text-muted text-xs font-bold mb-2">💡 أسئلة مقترحة سريعة:</div>
           <div className="flex flex-wrap gap-2">
             {activeProfile.suggestions.map((s, i) => (
               <button
                 key={i}
                 onClick={() => handleSendMessage(s, pendingFile)}
                 disabled={loading}
-                className="px-3 py-2 rounded-xl bg-white/5 hover:bg-purple-500/10 border border-white/5 hover:border-purple-500/20 text-gray-300 hover:text-purple-300 text-xs text-right transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none"
+                className="px-3 py-2 rounded-xl bg-white hover:bg-purple-500/10 border border-outline hover:border-purple-500/20 text-ink hover:text-purple-700 text-xs text-right transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none"
               >
                 {s}
               </button>
@@ -542,27 +542,27 @@ export default function AgentCommunication() {
 
         {/* ── Pending File Preview ─────────────────────────────────── */}
         {(pendingFile || uploadError) && (
-          <div className="px-4 py-2 bg-black/30 border-t border-purple-500/10">
+          <div className="px-4 py-2 bg-surface-soft/70 border-t border-purple-500/10">
             {uploadError && (
-              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/20 text-red-300 text-xs">
+              <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-red-500/10 border border-red-500/20 text-red-700 text-xs">
                 <span>⚠️</span>
                 <span className="flex-1">{uploadError}</span>
-                <button onClick={() => setUploadError(null)} className="hover:text-red-200">✕</button>
+                <button onClick={() => setUploadError(null)} className="hover:text-red-700">✕</button>
               </div>
             )}
             {pendingFile && !uploadError && (
               <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-purple-500/10 border border-purple-500/25 animate-fadeIn">
                 <span className="text-2xl">{getFileEmoji(pendingFile.name)}</span>
                 <div className="flex-1 min-w-0">
-                  <p className="text-purple-200 text-xs font-semibold truncate">{pendingFile.name}</p>
-                  <p className="text-gray-500 text-[10px]">
+                  <p className="text-purple-700 text-xs font-semibold truncate">{pendingFile.name}</p>
+                  <p className="text-muted text-[10px]">
                     {formatBytes(pendingFile.size)} · جاهز للإرسال إلى {activeProfile.name}
                   </p>
                 </div>
                 <button
                   onClick={removePendingFile}
                   title="إلغاء الملف"
-                  className="w-6 h-6 rounded-full bg-red-500/20 hover:bg-red-500/40 border border-red-500/30 text-red-300 flex items-center justify-center text-xs transition-all flex-shrink-0"
+                  className="w-6 h-6 rounded-full bg-red-500/20 hover:bg-red-500/40 border border-red-500/30 text-red-700 flex items-center justify-center text-xs transition-all flex-shrink-0"
                 >
                   ✕
                 </button>
@@ -577,7 +577,7 @@ export default function AgentCommunication() {
             e.preventDefault();
             handleSendMessage(inputMessage, pendingFile);
           }}
-          className="p-4 border-t border-purple-500/20 bg-black/50 flex gap-2 items-center"
+          className="p-4 border-t border-purple-500/20 bg-surface-soft flex gap-2 items-center"
         >
           {/* 📎 File Upload Icon Button */}
           <button
@@ -586,8 +586,8 @@ export default function AgentCommunication() {
             title="رفع ملف أو تقرير أو مقال للوكيل (PDF، Word، CSV، TXT، Markdown، Python، JSON...)"
             className={`w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0 transition-all duration-200 group ${
               pendingFile
-                ? 'bg-purple-500/25 border-purple-400/50 text-purple-300 shadow-md shadow-purple-500/10'
-                : 'bg-white/5 border-white/10 text-gray-400 hover:bg-purple-500/15 hover:border-purple-500/30 hover:text-purple-300'
+                ? 'bg-purple-500/25 border-purple-400/50 text-purple-700 shadow-md '
+                : 'bg-white border-outline text-muted hover:bg-purple-500/15 hover:border-purple-500/30 hover:text-purple-700'
             }`}
           >
             {pendingFile ? (
@@ -614,17 +614,17 @@ export default function AgentCommunication() {
                 ? `أضف تعليقاً على "${pendingFile.name}" أو اضغط إرسال مباشرة...`
                 : `اكتب رسالتك إلى ${activeProfile.name} هنا...`
             }
-            className="flex-1 bg-black/40 border border-white/10 text-white rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 placeholder-gray-600 disabled:opacity-50 transition-colors"
+            className="flex-1 bg-surface-soft/85 border border-outline text-ink rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-purple-500 placeholder-faint disabled:opacity-50 transition-colors"
           />
 
           {/* Send Button */}
           <button
             type="submit"
             disabled={(!inputMessage.trim() && !pendingFile) || loading}
-            className={`px-5 h-10 rounded-xl text-white font-bold text-sm flex items-center gap-1.5 transition-all flex-shrink-0 ${
+            className={`px-5 h-10 rounded-xl font-bold text-sm flex items-center gap-1.5 transition-all flex-shrink-0 ${
               (!inputMessage.trim() && !pendingFile) || loading
-                ? 'bg-purple-900/30 text-gray-500 border border-purple-500/10 cursor-not-allowed'
-                : 'bg-purple-600 hover:bg-purple-500 border border-purple-400/30 hover:scale-105 active:scale-95 shadow-lg shadow-purple-500/20'
+                ? 'bg-purple-100/30 text-muted border border-purple-500/10 cursor-not-allowed'
+                : 'bg-purple-600 hover:bg-purple-500 text-white border border-purple-400/30 hover:scale-105 active:scale-95 shadow-lg '
             }`}
           >
             <span>ارسل</span>

@@ -124,31 +124,31 @@ export default function LiveDashboard() {
 
 
   const regimeColors: Record<string, string> = {
-    LOW_VOL_RANGE: 'text-yellow-400',
-    SLOW_TREND: 'text-blue-400',
-    HIGH_VOL_RANGE: 'text-orange-400',
-    STRONG_TREND: 'text-emerald-400',
-    CHAOS: 'text-red-400',
+    LOW_VOL_RANGE: 'text-yellow-700',
+    SLOW_TREND: 'text-blue-700',
+    HIGH_VOL_RANGE: 'text-orange-700',
+    STRONG_TREND: 'text-emerald-700',
+    CHAOS: 'text-red-700',
   };
 
-  const ddColor = dd < 2 ? 'text-emerald-400' : dd < 4 ? 'text-yellow-400' : 'text-red-400';
+  const ddColor = dd < 2 ? 'text-emerald-700' : dd < 4 ? 'text-yellow-700' : 'text-red-700';
   const profit = equity - balance;
 
   return (
     <div className="space-y-4" dir="rtl">
       {/* Header */}
-      <div className="bg-gradient-to-br from-cyan-500/20 to-teal-500/20 rounded-3xl p-6 border border-cyan-400/30">
+      <div className="bg-gradient-to-br from-orange-500/20 to-orange-500/20 rounded-3xl p-6 border border-cyan-400/30">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h2 className="text-3xl font-bold text-white mb-1">📈 لوحة المراقبة الحية</h2>
-            <p className="text-cyan-200 text-sm">
+            <h2 className="text-3xl font-bold text-ink mb-1">📈 لوحة المراقبة الحية</h2>
+            <p className="text-cyan-700 text-sm">
               {connected ? '🟢 متصل بالـ Backend — بيانات حقيقية' : '🟡 محاكاة — شغّل الـ Backend للبيانات الحقيقية'}
             </p>
           </div>
           <div className={`flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-bold ${
             connected
-              ? 'bg-emerald-500/20 border-emerald-400/30 text-emerald-400'
-              : 'bg-yellow-500/20 border-yellow-400/30 text-yellow-400'
+              ? 'bg-emerald-500/20 border-emerald-400/30 text-emerald-700'
+              : 'bg-yellow-500/20 border-yellow-400/30 text-yellow-700'
           }`}>
             <span className={`w-2 h-2 rounded-full animate-pulse ${
               connected ? 'bg-emerald-400' : 'bg-yellow-400'
@@ -163,8 +163,8 @@ export default function LiveDashboard() {
         <div className="bg-red-500/20 border border-red-400/40 rounded-xl p-4 flex items-center gap-3">
           <span className="text-2xl">⚠️</span>
           <div>
-            <div className="text-red-300 font-bold">تحذير: التراجع تجاوز 3%</div>
-            <div className="text-red-400/70 text-sm">تم تفعيل وضع الحذر (Soft DD Mode)</div>
+            <div className="text-red-700 font-bold">تحذير: التراجع تجاوز 3%</div>
+            <div className="text-red-700/70 text-sm">تم تفعيل وضع الحذر (Soft DD Mode)</div>
           </div>
         </div>
       )}
@@ -172,85 +172,85 @@ export default function LiveDashboard() {
       {/* Key Metrics Row */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         {[
-          { label: 'الرصيد', value: `$${balance.toLocaleString()}`, sub: 'Balance', icon: '💰', color: 'text-white' },
-          { label: 'Equity', value: `$${equity.toLocaleString()}`, sub: `P&L: ${profit >= 0 ? '+' : ''}$${profit.toFixed(2)}`, icon: '📊', color: profit >= 0 ? 'text-emerald-400' : 'text-red-400' },
+          { label: 'الرصيد', value: `$${balance.toLocaleString()}`, sub: 'Balance', icon: '💰', color: 'text-ink' },
+          { label: 'Equity', value: `$${equity.toLocaleString()}`, sub: `P&L: ${profit >= 0 ? '+' : ''}$${profit.toFixed(2)}`, icon: '📊', color: profit >= 0 ? 'text-emerald-700' : 'text-red-700' },
           { label: 'Drawdown', value: `${dd.toFixed(2)}%`, sub: dd < 2 ? '🟢 آمن' : dd < 4 ? '🟡 تحذير' : '🔴 خطر', icon: '📉', color: ddColor },
-          { label: 'Win Rate', value: `${(winRate || 0).toFixed(1)}%`, sub: `${totalTrades} صفقة`, icon: '🎯', color: 'text-purple-400' },
+          { label: 'Win Rate', value: `${(winRate || 0).toFixed(1)}%`, sub: `${totalTrades} صفقة`, icon: '🎯', color: 'text-purple-700' },
         ].map((m, i) => (
-          <div key={i} className="bg-white/5 border border-white/10 rounded-2xl p-4">
+          <div key={i} className="bg-white border border-outline rounded-2xl p-4">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-gray-500 text-xs">{m.label}</span>
+              <span className="text-muted text-xs">{m.label}</span>
               <span className="text-lg">{m.icon}</span>
             </div>
             <div className={`text-2xl font-black ${m.color}`}>{m.value}</div>
-            <div className="text-gray-500 text-xs mt-1">{m.sub}</div>
+            <div className="text-muted text-xs mt-1">{m.sub}</div>
           </div>
         ))}
       </div>
 
       <div className="grid md:grid-cols-3 gap-4">
         {/* FSM Status */}
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-          <h3 className="text-white font-bold mb-4">🔍 حالة FSM الحالية</h3>
-          <div className={`text-2xl font-black mb-3 ${regimeColors[firstRegime] || 'text-gray-400'}`}>
+        <div className="bg-white border border-outline rounded-2xl p-5">
+          <h3 className="text-ink font-bold mb-4">🔍 حالة FSM الحالية</h3>
+          <div className={`text-2xl font-black mb-3 ${regimeColors[firstRegime] || 'text-muted'}`}>
             {regimeMap[firstRegime] || firstRegime || 'UNKNOWN'}
           </div>
 
           {/* Vote Scores */}
           <div className="space-y-2">
-            <div className="text-gray-500 text-xs mb-2">نتيجة مجلس التصويت</div>
+            <div className="text-muted text-xs mb-2">نتيجة مجلس التصويت</div>
             <div className="flex items-center gap-2">
-              <span className="text-emerald-400 text-xs w-12">BUY</span>
-              <div className="flex-1 bg-black/30 rounded-full h-2">
+              <span className="text-emerald-700 text-xs w-12">BUY</span>
+              <div className="flex-1 bg-surface-soft/70 rounded-full h-2">
                 <div className="bg-emerald-500 h-2 rounded-full transition-all duration-500"
                 style={{ width: `${(simData.buyScore / 8) * 100}%` }} />
             </div>
-            <span className="text-emerald-400 text-xs font-mono w-8">{simData.buyScore}</span>
+            <span className="text-emerald-700 text-xs font-mono w-8">{simData.buyScore}</span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-red-400 text-xs w-12">SELL</span>
-              <div className="flex-1 bg-black/30 rounded-full h-2">
+              <span className="text-red-700 text-xs w-12">SELL</span>
+              <div className="flex-1 bg-surface-soft/70 rounded-full h-2">
                 <div className="bg-red-500 h-2 rounded-full transition-all duration-500"
                 style={{ width: `${(simData.sellScore / 8) * 100}%` }} />
             </div>
-            <span className="text-red-400 text-xs font-mono w-8">{simData.sellScore}</span>
+            <span className="text-red-700 text-xs font-mono w-8">{simData.sellScore}</span>
             </div>
           </div>
 
           {/* Market Info */}
           <div className="mt-4 space-y-1">
             <div className="flex justify-between text-xs">
-              <span className="text-gray-500">EUR/USD Spread</span>
-              <span className={`font-mono ${simData.spreadEURUSD < 1.5 ? 'text-emerald-400' : 'text-yellow-400'}`}>{simData.spreadEURUSD}</span>
+              <span className="text-muted">EUR/USD Spread</span>
+              <span className={`font-mono ${simData.spreadEURUSD < 1.5 ? 'text-emerald-700' : 'text-yellow-700'}`}>{simData.spreadEURUSD}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className="text-gray-500">ATR (Current)</span>
-              <span className="text-white font-mono">{simData.atr} نقطة</span>
+              <span className="text-muted">ATR (Current)</span>
+              <span className="text-ink font-mono">{simData.atr} نقطة</span>
             </div>
           </div>
         </div>
 
         {/* Open Positions */}
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
+        <div className="bg-white border border-outline rounded-2xl p-5">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-white font-bold">💼 الصفقات المفتوحة</h3>
-            <span className="text-purple-400 text-sm font-bold">{openTrades} صفقة</span>
+            <h3 className="text-ink font-bold">💼 الصفقات المفتوحة</h3>
+            <span className="text-purple-700 text-sm font-bold">{openTrades} صفقة</span>
           </div>
           {(positions && positions.length > 0 ? positions : simData.positions).length > 0 ? (
             <div className="space-y-3">
               {(positions && positions.length > 0 ? positions.map((p: any) => ({
                 pair: p.symbol, type: p.type, pnl: p.profit ?? 0, pips: 0, lots: p.volume
               })) : simData.positions).map((pos: any, i: number) => (
-                <div key={i} className={`bg-black/20 rounded-xl p-3 border ${pos.pnl >= 0 ? 'border-emerald-500/20' : 'border-red-500/20'}`}>
+                <div key={i} className={`bg-surface-soft/50 rounded-xl p-3 border ${pos.pnl >= 0 ? 'border-emerald-500/20' : 'border-red-500/20'}`}>
                   <div className="flex justify-between items-center mb-1">
-                    <span className="text-white font-bold text-sm">{pos.pair}</span>
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded ${pos.type === 'BUY' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-400'}`}>
+                    <span className="text-ink font-bold text-sm">{pos.pair}</span>
+                    <span className={`text-xs font-bold px-2 py-0.5 rounded ${pos.type === 'BUY' ? 'bg-emerald-500/20 text-emerald-700' : 'bg-red-500/20 text-red-700'}`}>
                       {pos.type}
                     </span>
                   </div>
-                  <div className="flex justify-between text-xs text-gray-400">
+                  <div className="flex justify-between text-xs text-muted">
                     <span>Lots: {pos.lots}</span>
-                    <span className={pos.pnl >= 0 ? 'text-emerald-400' : 'text-red-400'}>
+                    <span className={pos.pnl >= 0 ? 'text-emerald-700' : 'text-red-700'}>
                       {pos.pnl >= 0 ? '+' : ''}${(pos.pnl || 0).toFixed(2)}
                     </span>
                   </div>
@@ -258,28 +258,28 @@ export default function LiveDashboard() {
               ))}
             </div>
           ) : (
-            <div className="text-center text-gray-600 py-6">لا توجد صفقات مفتوحة</div>
+            <div className="text-center text-faint py-6">لا توجد صفقات مفتوحة</div>
           )}
 
-          <div className="mt-3 pt-3 border-t border-white/5">
-            <div className="text-xs text-gray-500">آخر إشارة:</div>
-            <div className="text-white text-sm mt-1">{lastSignalStr}</div>
+          <div className="mt-3 pt-3 border-t border-outline">
+            <div className="text-xs text-muted">آخر إشارة:</div>
+            <div className="text-ink text-sm mt-1">{lastSignalStr}</div>
           </div>
         </div>
 
         {/* Equity Sparkline + Daily Stats */}
-        <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-          <h3 className="text-white font-bold mb-3">📊 الأداء اليومي</h3>
+        <div className="bg-white border border-outline rounded-2xl p-5">
+          <h3 className="text-ink font-bold mb-3">📊 الأداء اليومي</h3>
 
           {/* Equity Mini Chart */}
           <div className="mb-4">
-            <div className="text-gray-500 text-xs mb-2">منحنى الـ Equity (آخر 30 شموع)</div>
+            <div className="text-muted text-xs mb-2">منحنى الـ Equity (آخر 30 شموع)</div>
             <div className="overflow-hidden">
               <svg viewBox={`0 0 300 80`} className="w-full">
                 <defs>
                   <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="rgba(139,92,246,0.5)" />
-                    <stop offset="100%" stopColor="rgba(139,92,246,0)" />
+                    <stop offset="0%" stopColor="rgba(254,110,0,0.5)" />
+                    <stop offset="100%" stopColor="rgba(254,110,0,0)" />
                   </linearGradient>
                 </defs>
                 {simData.equityCurve.length >= 2 && (() => {
@@ -300,7 +300,7 @@ export default function LiveDashboard() {
                       <polyline
                         points={pts.join(' ')}
                         fill="none"
-                        stroke="#8b5cf6"
+                        stroke="#fe6e00"
                         strokeWidth="2"
                       />
                     </>
@@ -313,13 +313,13 @@ export default function LiveDashboard() {
           {/* Daily Stats */}
           <div className="space-y-2">
             {[
-              { label: 'P&L اليوم', value: `${simData.dailyPnl >= 0 ? '+' : ''}$${simData.dailyPnl.toFixed(2)}`, color: simData.dailyPnl >= 0 ? 'text-emerald-400' : 'text-red-400' },
-              { label: 'صفقات اليوم', value: totalTrades, color: 'text-white' },
+              { label: 'P&L اليوم', value: `${simData.dailyPnl >= 0 ? '+' : ''}$${simData.dailyPnl.toFixed(2)}`, color: simData.dailyPnl >= 0 ? 'text-emerald-700' : 'text-red-700' },
+              { label: 'صفقات اليوم', value: totalTrades, color: 'text-ink' },
               { label: 'Drawdown الحالي', value: `${dd.toFixed(2)}%`, color: ddColor },
-              { label: 'صفقات مفتوحة', value: openTrades, color: 'text-purple-400' },
+              { label: 'صفقات مفتوحة', value: openTrades, color: 'text-purple-700' },
             ].map((s, i) => (
               <div key={i} className="flex justify-between text-sm">
-                <span className="text-gray-500">{s.label}</span>
+                <span className="text-muted">{s.label}</span>
                 <span className={`font-bold ${s.color}`}>{s.value}</span>
               </div>
             ))}
@@ -328,8 +328,8 @@ export default function LiveDashboard() {
       </div>
 
       {/* DD Gauge */}
-      <div className="bg-white/5 border border-white/10 rounded-2xl p-5">
-        <h3 className="text-white font-bold mb-3">🛡️ مقياس الحماية</h3>
+      <div className="bg-white border border-outline rounded-2xl p-5">
+        <h3 className="text-ink font-bold mb-3">🛡️ مقياس الحماية</h3>
         <div className="space-y-3">
           {[
             { label: 'Soft DD Warning', threshold: 3.0, color: 'bg-yellow-500' },
@@ -337,8 +337,8 @@ export default function LiveDashboard() {
             { label: 'Emergency Stop', threshold: 5.0, color: 'bg-red-500' },
           ].map((zone, i) => (
             <div key={i} className="flex items-center gap-3">
-              <span className="text-gray-400 text-xs w-36 flex-shrink-0">{zone.label}</span>
-              <div className="flex-1 bg-black/30 rounded-full h-3 overflow-hidden">
+              <span className="text-muted text-xs w-36 flex-shrink-0">{zone.label}</span>
+              <div className="flex-1 bg-surface-soft/70 rounded-full h-3 overflow-hidden">
                 <div
                   className={`h-3 rounded-full transition-all duration-300 ${zone.color} opacity-70`}
                   style={{ width: `${(zone.threshold / 6) * 100}%` }}
@@ -348,7 +348,7 @@ export default function LiveDashboard() {
                   style={{ width: `${Math.min((dd / 6) * 100, 100)}%` }}
                 />
               </div>
-              <span className="text-gray-500 text-xs w-10 text-right">{zone.threshold}%</span>
+              <span className="text-muted text-xs w-10 text-right">{zone.threshold}%</span>
             </div>
           ))}
         </div>
