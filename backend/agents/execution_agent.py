@@ -11,6 +11,7 @@ from datetime import datetime
 from loguru import logger
 
 from agents.base_agent import BaseAgent
+from core import grid_firewall
 from core.mt5_connector import MT5Connector
 from core.risk_manager import RiskManager
 from core.safe_execution_gateway import SafeExecutionGateway
@@ -36,6 +37,7 @@ class ExecutionAgent(BaseAgent):
         self.mt5          = mt5
         self.risk         = RiskManager()
         self.gateway      = SafeExecutionGateway(self.mt5, risk_manager=self.risk)
+        self.grid         = grid_firewall.GridFirewall(self.mt5)
         # P3: الاحتمال المعاير لا يصل إلى البوابة إلا عبر مزوّد يتحقق من بوابة التفعيل (OOS)
         self.meta_provider = MetaProbabilityProvider(META_MODEL_PATH, gate=MetaActivationGate(**META_GATE))
         self._pending_signals = []
@@ -170,9 +172,18 @@ class ExecutionAgent(BaseAgent):
             return
 
         # 3. عدد الصفقات المفتوحة
+        grid_mode = grid_firewall.enabled()
+        if grid_mode:
+            # 1-هـ: الحد لكل زوج (3 عقود وتحوط) بدلاً من الحد العام
+            blocked = self._grid_entry_block(dd_check)
+            if blocked:
+                await self.log("WARNING", f"{blocked} — رُفضت إشارة {symbol}")
+                self.stats["trades_rejected"] += 1
+                return
+            await self._run_grid(symbol)
         open_positions = self.mt5.get_open_positions(symbol)
         total_open = len(self.mt5.get_open_positions())
-        if total_open >= STRATEGY["max_open_trades"]:
+        if not grid_mode and total_open >= STRATEGY["max_open_trades"]:
             await self.log("WARNING", f"⚠️ أقصى عدد صفقات مفتوحة ({STRATEGY['max_open_trades']})")
             self.stats["trades_rejected"] += 1
             return
@@ -183,6 +194,17 @@ class ExecutionAgent(BaseAgent):
         if not tick_early:
             return
         current_price = tick_early["ask"] if direction == "BUY" else tick_early["bid"]
+
+        grid_level = None
+        if grid_mode:
+            allowed, grid_level, message = self.grid.entry_check(symbol, direction, open_positions)
+            if not allowed:
+                await self.log("INFO", message)
+                self.stats["trades_rejected"] += 1
+                return
+            # مسافة التبريد تُقاس من عقود الشبكة وحدها (لا من الصفقات اليدوية)
+            open_positions = [p for p in open_positions
+                              if grid_firewall.is_grid_managed(p) and not grid_firewall.is_hedge(p)]
 
         allowed, level, message = self.grid_check(symbol, direction, current_price, open_positions)
         if message:
@@ -212,6 +234,7 @@ class ExecutionAgent(BaseAgent):
         # الاحتمال المعاير يأتي من المزوّد فقط، وNone إن لم تجتز البوابة.
         shadow_data = signal_data.get("shadow") or {}
         meta_prob = self._gated_meta_probability(shadow_data)
+        grid_order = self.grid.entry_order(symbol, direction, grid_level, entry) if grid_level else {}
         res = await self.gateway.execute_signal(
             symbol=symbol,
             rf_prediction=None,
@@ -223,6 +246,7 @@ class ExecutionAgent(BaseAgent):
             vote_confidence=vote_confidence,
             signal_id=signal_id,
             meta_probability=meta_prob,
+            **grid_order,
         )
 
         exec_latency_ms = round((datetime.utcnow().timestamp() - start_exec_ts) * 1000.0, 1)
@@ -279,3 +303,18 @@ class ExecutionAgent(BaseAgent):
             f"| SL:{sl:.5f} | TP:{tp:.5f} "
             f"| Vote:{vote_confidence} | Latency:{exec_latency_ms}ms",
         )
+
+        if grid_mode:
+            await self._run_grid(symbol)   # العقد الثالث: يوضع أمر التحوط معه فوراً
+
+    def _grid_entry_block(self, dd_check: dict):
+        """1-هـ: سبب منع فتح عقد شبكة على مستوى الحساب، أو None."""
+        if STRATEGY.get("grid_fw_soft_dd_blocks_entries", True) and dd_check["mode"] == "SOFT_STOP":
+            return f"⚠️ تراجع الحساب {dd_check['dd_pct']:.2f}%: لا دخول جديد حتى يتحسن"
+        if self.mt5.is_hedging_account() is not True:
+            return "⛔ جدار الحماية يتطلب حساب MT5 من نوع Hedging (أو تعذّرت قراءة نوعه)"
+        return None
+
+    async def _run_grid(self, symbol: str):
+        for level, text in self.grid.run(symbol):
+            await self.log(level, text)

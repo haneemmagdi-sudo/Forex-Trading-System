@@ -237,30 +237,10 @@ class SmartHedgeLimitTests(unittest.TestCase):
 # ── دورة التعلم لا تجمّد الخادم ───────────────────────────────────────
 ANALYSIS = {"total_trades": 100, "overall_win_rate": 50.0, "total_profit": 0.0, "regime_stats": {},
             "best_regime": "UNKNOWN", "worst_regime": "UNKNOWN", "high_conf_wr": 0, "excluded_unknown": 0}
-SLOW = 0.6
-
-
-async def longest_freeze(coroutine):
-    """أطول فترة لم تحصل فيها مهمة أخرى على دور أثناء تنفيذ coroutine."""
-    gaps, done = [0.0], asyncio.Event()
-
-    async def ticker():
-        last = time.perf_counter()
-        while not done.is_set():
-            await asyncio.sleep(0.02)
-            now = time.perf_counter()
-            gaps.append(now - last)
-            last = now
-
-    task = asyncio.create_task(ticker())
-    await asyncio.sleep(0.05)
-    try:
-        await coroutine
-    finally:
-        await asyncio.sleep(0.05)
-        done.set()
-        await task
-    return max(gaps)
+def run_and_get_threads(coroutine):
+    """يشغّل coroutine على حلقة هذا الخيط ويعيد (خيط الحلقة). التحقق بالخيط لا بالزمن: لا يتأثر ببطء الجهاز."""
+    asyncio.run(coroutine)
+    return threading.current_thread()
 
 
 class LearningBase(unittest.TestCase):
@@ -305,38 +285,53 @@ class LearningBase(unittest.TestCase):
         db.close()
 
 
-def slow(result):
+def recorder(result):
+    """بديل يسجّل الخيط الذي استُدعي عليه ويعيد result."""
     def call(*args, **kwargs):
-        time.sleep(SLOW)
+        call.threads.append(threading.current_thread())
         return result
+    call.threads = []
     return call
 
 
 class LearningDoesNotFreezeTheServerTests(LearningBase):
-    def assert_responsive(self, coroutine):
-        self.assertLess(asyncio.run(longest_freeze(coroutine)), SLOW / 2)
+    def assert_off_loop(self, recording, coroutine):
+        loop_thread = run_and_get_threads(coroutine)
+        self.assertTrue(recording.threads, "لم تُستدعَ الدالة المراقَبة")
+        self.assertNotIn(loop_thread, recording.threads)
 
     def test_history_analysis_runs_off_the_loop(self):
-        self.agent._analyze_history = slow({**ANALYSIS, "total_trades": 0})
-        self.assert_responsive(self.agent.run_cycle())
+        analyse = recorder({**ANALYSIS, "total_trades": 0})
+        self.agent._analyze_history = analyse
+        self.assert_off_loop(analyse, self.agent.run_cycle())
 
     def test_training_runs_off_the_loop(self):
-        def slow_session():
-            time.sleep(SLOW)
+        threads = []
+
+        def recording_session():
+            threads.append(threading.current_thread())
             return self.Session()
 
-        with patch.object(la, "SessionLocal", slow_session):
-            self.assert_responsive(self.agent._train_model())
+        recording_session.threads = threads
+        with patch.object(la, "SessionLocal", recording_session):
+            self.assert_off_loop(recording_session, self.agent._train_model())
 
     def test_cycle_reflections_run_off_the_loop(self):
         self.agent._analyze_history = lambda: {**ANALYSIS, "total_trades": 0}
-        self.agent._write_reflections = slow(0)
-        self.assert_responsive(self.agent.run_cycle())
+        write = recorder(0)
+        self.agent._write_reflections = write
+        self.assert_off_loop(write, self.agent.run_cycle())
 
     def test_trade_closed_reflections_run_off_the_loop(self):
-        self.agent._write_reflections = slow(0)
+        write = recorder(0)
+        self.agent._write_reflections = write
         message = MagicMock(data={"ticket": 1, "profit": 1.0, "regime": "X", "symbol": "EURUSD"})
-        self.assert_responsive(self.agent._on_trade_closed_event(message))
+
+        async def go():
+            await self.agent._on_trade_closed_event(message)
+            await asyncio.gather(*list(self.agent._reflection_jobs))
+
+        self.assert_off_loop(write, go())
 
     def test_activation_gate_after_training_runs_off_the_loop(self):
         self.seed()
@@ -354,24 +349,23 @@ class LearningDoesNotFreezeTheServerTests(LearningBase):
         self.assertNotIn(loop_thread, gate_threads)
 
     def test_close_event_does_not_wait_for_lessons_but_they_get_written(self):
-        written = []
+        written, release = [], threading.Event()
 
-        def slow_writer():
-            time.sleep(SLOW)
+        def blocked_writer():
+            release.wait(10)          # يبقى محجوباً حتى يُفرَج عنه: لو انتظره الحدث لعلق الاختبار
             written.append(True)
             return 1
 
-        self.agent._write_reflections = slow_writer
+        self.agent._write_reflections = blocked_writer
         message = MagicMock(data={"ticket": 1, "profit": 1.0, "regime": "X", "symbol": "EURUSD"})
 
         async def go():
-            started = time.perf_counter()
-            await self.agent._on_trade_closed_event(message)
-            waited = time.perf_counter() - started
+            await asyncio.wait_for(self.agent._on_trade_closed_event(message), 5)   # عاد والكاتب ما زال محجوباً
+            self.assertEqual(written, [])
+            release.set()
             await asyncio.gather(*list(self.agent._reflection_jobs))
-            return waited
 
-        self.assertLess(asyncio.run(go()), SLOW / 2)
+        asyncio.run(go())
         self.assertEqual(written, [True])
         self.assertEqual(self.agent.stats["online_reflections"], 1)
 

@@ -102,6 +102,23 @@ STRATEGY = {
     "max_open_trades":     5,     # أقصى صفقات مفتوحة (مخفَّض من 10 إلى 5 للحد من مخاطر التعزيز)
     "grid_distance_pips":  25,    # المسافة بين صفقات الشبكة
 
+    # 1-هـ: شبكة التبريد + جدار الحماية، لكل زوج على حدة (core/grid_firewall.py)
+    # أرقام سياسة اختارها المستخدم، ليست مقيسة. "نقطة" = pip. المسافة بين العقود هي grid_distance_pips.
+    # False يعيد السلوك السابق: حد max_open_trades العام، وسلة ATR وسقف 20$، والتحوط الذكي، والتعادل والمتحرك.
+    # قبل إيقافه احذف أوامر التحوط المعلقة وأغلق مراكز التحوط يدوياً.
+    "grid_firewall_enabled":          True,
+    "grid_fw_lots":                   [0.01, 0.02, 0.03],  # العقد الأول ثم التبريدان
+    "grid_fw_emergency_sl_pips":      150.0,  # وقف طوارئ على خادم MT5 لعقود الشبكة الثلاثة
+    "grid_fw_profit_target_usd":      5.0,    # صافي الزوج الذي تُغلق عنده سلته
+    "grid_fw_max_loss_usd":           50.0,   # تراجع الزوج الذي تُغلق عنده سلته وأوامره (ينفذه البرنامج)
+    "grid_fw_hedge_lot":              0.06,   # أمر Stop المعلق المعاكس، بلا وقف
+    "grid_fw_hedge_distance_pips":    20.0,   # بعده عن سعر فتح العقد الثالث
+    "grid_fw_hedge_breakeven_pips":   10.0,   # ربح التحوط الذي يوضع عنده وقفه على سعر دخوله
+    "grid_fw_hedge_rearm_pips":       5.0,    # ابتعاد السعر عن المستوى قبل وضع المعلق
+    "grid_fw_soft_dd_blocks_entries": True,   # منع دخول جديد عند soft_dd_percent (في هذا الوضع فقط)
+    "grid_fw_retry_seconds":          10,     # مهلة إعادة وضع معلق رفضه الوسيط
+    "grid_fw_warn_seconds":           600,    # تكرار تنبيه التحوط المفتوح بلا وقف
+
     # التصويت
     "min_vote_score":      3.5,   # الحد الأدنى لفتح صفقة
     "required_fsm_states": ["SLOW_TREND", "STRONG_TREND", "LOW_VOL"],

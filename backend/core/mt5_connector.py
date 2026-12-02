@@ -80,6 +80,9 @@ class MT5Connector:
         self._use_yfinance = False
         self._sim_balance = 10_000.0
         self._sim_equity  = 10_000.0
+        self._paper_orders: Dict[int, dict] = {}   # 1-هـ: أوامر معلقة ورقية (تُفقد بإعادة التشغيل)
+        self._paper_sl_closed: set = set()         # 1-هـ: تذاكر تحوط ورقية أغلقها وقفها
+        self._commission_cache: Dict[int, float] = {}
         logger.info(f"MT5Connector initialized | MT5:{MT5_AVAILABLE} | yfinance:{YFINANCE_AVAILABLE}")
 
     # ─────────────────────────────────────────────────────────────────
@@ -410,30 +413,31 @@ class MT5Connector:
     # ─────────────────────────────────────────────────────────────────
     # الصفقات المفتوحة
     # ─────────────────────────────────────────────────────────────────
+    @staticmethod
+    def _position_dict(pos) -> Dict:
+        return {
+            "ticket":       pos.ticket,
+            "symbol":       pos.symbol,
+            "type":         "BUY" if pos.type == mt5.ORDER_TYPE_BUY else "SELL",
+            "volume":       pos.volume,
+            "open_price":   pos.price_open,
+            "current_price":pos.price_current,
+            "sl":           pos.sl,
+            "tp":           pos.tp,
+            "profit":       pos.profit,
+            "swap":         pos.swap,
+            "comment":      pos.comment,
+            "magic":        pos.magic,
+            "open_time":    datetime.fromtimestamp(pos.time, tz=timezone.utc).isoformat(),
+        }
+
     def get_open_positions(self, symbol: Optional[str] = None) -> List[Dict]:
         if not self._use_yfinance and MT5_AVAILABLE and self.connected:
             positions = mt5.positions_get(symbol=symbol) if symbol else mt5.positions_get()
             if positions is None:
                 return []
 
-            result = []
-            for pos in positions:
-                result.append({
-                    "ticket":       pos.ticket,
-                    "symbol":       pos.symbol,
-                    "type":         "BUY" if pos.type == mt5.ORDER_TYPE_BUY else "SELL",
-                    "volume":       pos.volume,
-                    "open_price":   pos.price_open,
-                    "current_price":pos.price_current,
-                    "sl":           pos.sl,
-                    "tp":           pos.tp,
-                    "profit":       pos.profit,
-                    "swap":         pos.swap,
-                    "comment":      pos.comment,
-                    "magic":        pos.magic,
-                    "open_time":    datetime.fromtimestamp(pos.time, tz=timezone.utc).isoformat(),
-                })
-            return result
+            return [self._position_dict(pos) for pos in positions]
         else:
             # Fallback/Paper mode: retrieve open trades from SQLite and simulate real-time profit
             try:
@@ -553,6 +557,7 @@ class MT5Connector:
 
     def modify_sl(self, ticket: int, new_sl: float) -> bool:
         if self._use_yfinance or not MT5_AVAILABLE:
+            self._paper_store_hedge_sl(ticket, new_sl)
             logger.info(f"[PAPER] تعديل SL | Ticket:{ticket} → {new_sl:.5f}")
             return True
         position = mt5.positions_get(ticket=ticket)
@@ -560,10 +565,11 @@ class MT5Connector:
             return False
         pos = position[0]
         request = {
-            "action": mt5.TRADE_ACTION_SLTP,
-            "ticket": ticket,
-            "sl":     new_sl,
-            "tp":     pos.tp,
+            "action":   mt5.TRADE_ACTION_SLTP,
+            "symbol":   pos.symbol,
+            "position": ticket,
+            "sl":       new_sl,
+            "tp":       pos.tp,
         }
         result = self._timed_order_send(request)
         success = result is not None and result.retcode == mt5.TRADE_RETCODE_DONE
@@ -666,6 +672,11 @@ class MT5Connector:
         reason: str = "AI_Emergency",
         magic_numbers: Optional[set] = None,
     ):
+        # 1-هـ: أمر معلق يبقى بعد الإغلاق قد يتفعّل لاحقاً بلا وقف، فيُحذف قبل إغلاق المراكز
+        try:
+            self.cancel_system_orders(symbol, magic_numbers)
+        except Exception as e:
+            logger.error(f"❌ تعذّر حذف الأوامر المعلقة قبل الإغلاق: {e}")
         positions = self.get_open_positions(symbol)
         if magic_numbers is not None:
             allowed = set(magic_numbers)
@@ -675,6 +686,206 @@ class MT5Connector:
         if positions:
             scope = f" (Magic={sorted(allowed)})" if magic_numbers is not None else ""
             logger.warning(f"🆘 إغلاق {len(positions)} صفقة{scope} | السبب: {reason}")
+
+    # ─────────────────────────────────────────────────────────────────
+    # 1-هـ: الأوامر المعلقة وقراءات جدار الحماية
+    # ─────────────────────────────────────────────────────────────────
+    def is_hedging_account(self) -> Optional[bool]:
+        """هل يسمح الحساب بمركزين متعاكسين؟ None إن تعذّرت القراءة. الورقي: نعم."""
+        if self._use_yfinance:
+            return True
+        info = mt5.account_info() if MT5_AVAILABLE and self.connected else None
+        if info is None:
+            return None
+        return info.margin_mode == mt5.ACCOUNT_MARGIN_MODE_RETAIL_HEDGING
+
+    def get_pending_orders(self, symbol: Optional[str] = None) -> Optional[List[Dict]]:
+        """الأوامر المعلقة، أو None إن تعذّرت القراءة (تختلف عن «لا أوامر»)."""
+        if self._use_yfinance:
+            return [dict(o) for o in self._paper_orders.values() if symbol is None or o["symbol"] == symbol]
+        if not MT5_AVAILABLE or not self.connected:
+            return None
+        orders = mt5.orders_get(symbol=symbol) if symbol else mt5.orders_get()
+        if orders is None:
+            return None
+        names = {mt5.ORDER_TYPE_BUY_STOP: "BUY_STOP", mt5.ORDER_TYPE_SELL_STOP: "SELL_STOP"}
+        return [{
+            "ticket":  o.ticket,
+            "symbol":  o.symbol,
+            "type":    names.get(o.type, "OTHER"),
+            "volume":  o.volume_current,
+            "price":   o.price_open,
+            "magic":   o.magic,
+            "comment": o.comment,
+        } for o in orders]
+
+    def get_trading_snapshot(self):
+        """(الأوامر المعلقة، المراكز) بقراءة موثوقة، أو None إن تعذّرت إحداهما.
+        تُقرأ الأوامر أولاً: أمر يتفعّل بين القراءتين يظهر مركزه في الثانية فلا يُعاد وضعه."""
+        if self._use_yfinance:
+            self._paper_sync()
+            return self.get_pending_orders(), self.get_open_positions()
+        orders = self.get_pending_orders()
+        if orders is None:
+            return None
+        positions = mt5.positions_get()
+        if positions is None:
+            return None
+        return orders, [self._position_dict(pos) for pos in positions]
+
+    def place_stop_order(self, symbol: str, direction: str, lot: float, price: float,
+                         comment: str = "GF_HEDGE") -> Dict:
+        """أمر BUY STOP أو SELL STOP معلق بلا وقف وبلا هدف. يخضع لمنع الحساب الحقيقي نفسه."""
+        if self._use_yfinance:
+            import random
+            ticket = random.randint(1000000, 9999999)
+            self._paper_orders[ticket] = {
+                "ticket": ticket, "symbol": symbol, "type": f"{direction}_STOP", "volume": lot,
+                "price": price, "magic": MAGIC_NUMBERS.get("live_engine", 112345), "comment": comment,
+            }
+            logger.info(f"[PAPER] أمر معلق {direction}_STOP {symbol} {lot} @ {price}")
+            return {"success": True, "ticket": ticket, "price": price}
+
+        if not MT5_AVAILABLE or not self.connected:
+            return {"success": False, "error": "MT5 غير متصل"}
+
+        blocked = self.entry_block_reason()
+        if blocked:
+            logger.warning(f"🔒 {direction}_STOP {symbol} | {blocked}")
+            return {"success": False, "error": blocked}
+
+        sym_info = mt5.symbol_info(symbol)
+        if sym_info is None:
+            return {"success": False, "error": f"رمز {symbol} غير موجود"}
+        if not sym_info.visible:
+            mt5.symbol_select(symbol, True)
+
+        request = {
+            "action":       mt5.TRADE_ACTION_PENDING,
+            "symbol":       symbol,
+            "volume":       lot,
+            "type":         mt5.ORDER_TYPE_BUY_STOP if direction == "BUY" else mt5.ORDER_TYPE_SELL_STOP,
+            "price":        round(price, sym_info.digits),
+            "sl":           0.0,
+            "tp":           0.0,
+            "magic":        MAGIC_NUMBERS.get("live_engine", 112345),
+            "comment":      comment,
+            "type_time":    mt5.ORDER_TIME_GTC,
+            "type_filling": mt5.ORDER_FILLING_RETURN,
+        }
+        result = self._timed_order_send(request)
+        if result is None:
+            return {"success": False, "error": str(mt5.last_error())}
+        if result.retcode not in (mt5.TRADE_RETCODE_DONE, mt5.TRADE_RETCODE_PLACED):
+            return {"success": False, "error": f"{result.retcode}: {result.comment}"}
+        logger.success(f"✅ أمر معلق {direction}_STOP {symbol} {lot} @ {request['price']} | Ticket:{result.order}")
+        return {"success": True, "ticket": result.order, "price": request["price"]}
+
+    def cancel_order(self, ticket: int) -> bool:
+        """حذف أمر معلق. لا يمر بمنع الحساب الحقيقي: الحذف يقلل المخاطرة."""
+        if self._use_yfinance:
+            return self._paper_orders.pop(ticket, None) is not None
+        if not MT5_AVAILABLE or not self.connected:
+            return False
+        result = self._timed_order_send({"action": mt5.TRADE_ACTION_REMOVE, "order": ticket})
+        return result is not None and result.retcode == mt5.TRADE_RETCODE_DONE
+
+    def cancel_system_orders(self, symbol: Optional[str] = None, magic_numbers: Optional[set] = None):
+        """حذف أوامر النظام المعلقة فقط؛ أوامر المستخدم اليدوية لا تُمس."""
+        allowed = set(magic_numbers) if magic_numbers is not None else set(MAGIC_NUMBERS.values())
+        for order in self.get_pending_orders(symbol) or []:
+            if order.get("magic") in allowed and not self.cancel_order(order["ticket"]):
+                logger.error(f"❌ لم يُحذف الأمر المعلق #{order['ticket']} {order.get('symbol')}")
+
+    def position_commission(self, ticket: int) -> float:
+        """عمولة ورسوم صفقات فتح المركز (pos.profit لا يشملها). 0 إن لم يظهر سجلها بعد."""
+        if self._use_yfinance or not MT5_AVAILABLE:
+            return 0.0
+        if ticket not in self._commission_cache:
+            deals = mt5.history_deals_get(position=ticket)
+            if not deals:
+                return 0.0
+            self._commission_cache[ticket] = float(sum(
+                d.commission + getattr(d, "fee", 0.0) for d in deals))
+        return self._commission_cache[ticket]
+
+    def closed_position_result(self, ticket: int) -> Optional[Dict]:
+        """نتيجة مركز مغلق: {"pnl": الصافي أو None، "reason": "SL" | "OTHER"}.
+        None إن لم يظهر الإغلاق في السجل بعد."""
+        if self._use_yfinance or not MT5_AVAILABLE:
+            from models.database import SessionLocal, Trade, TradeStatus
+            db = SessionLocal()
+            try:
+                trade = db.query(Trade).filter(Trade.ticket == ticket).first()
+                if trade is None or trade.status != TradeStatus.CLOSED:
+                    return None
+                reason = "SL" if ticket in self._paper_sl_closed else "OTHER"
+                return {"pnl": trade.profit_usd, "reason": reason}
+            finally:
+                db.close()
+        deals = mt5.history_deals_get(position=ticket)
+        if not deals:
+            return None
+        exits = [d for d in deals if d.entry in (mt5.DEAL_ENTRY_OUT, mt5.DEAL_ENTRY_OUT_BY)]
+        if not exits:
+            return None
+        pnl = float(sum(d.profit + d.commission + d.swap + getattr(d, "fee", 0.0) for d in deals))
+        last = max(exits, key=lambda d: d.time)
+        return {"pnl": pnl, "reason": "SL" if last.reason == mt5.DEAL_REASON_SL else "OTHER"}
+
+    def _paper_store_hedge_sl(self, ticket: int, new_sl: float):
+        """الوضع الورقي: يحفظ وقف مركز التحوط فقط كي تنفذه المحاكاة."""
+        from models.database import SessionLocal, Trade
+        db = SessionLocal()
+        try:
+            trade = db.query(Trade).filter(Trade.ticket == ticket).first()
+            if trade is not None and str(trade.comment or "").startswith("GF_HEDGE"):
+                trade.sl_price = new_sl
+                db.commit()
+        except Exception as e:
+            logger.error(f"[PAPER] تعذّر حفظ وقف التحوط #{ticket}: {e}")
+        finally:
+            db.close()
+
+    def _paper_sync(self):
+        """الوضع الورقي: تفعيل الأوامر المعلقة التي بلغها السعر، وإغلاق تحوط بلغ وقفه."""
+        from models.database import SessionLocal, Trade, TradeType, TradeStatus
+        db = SessionLocal()
+        try:
+            for order in list(self._paper_orders.values()):
+                tick = self.get_tick(order["symbol"])
+                if not tick:
+                    continue
+                sell = order["type"] == "SELL_STOP"
+                if (tick["bid"] <= order["price"]) if sell else (tick["ask"] >= order["price"]):
+                    db.add(Trade(
+                        ticket=order["ticket"], symbol=order["symbol"],
+                        type=TradeType("SELL" if sell else "BUY"), status=TradeStatus.OPEN,
+                        lot_size=order["volume"], entry_price=order["price"], sl_price=0.0, tp_price=0.0,
+                        comment=order["comment"],
+                    ))
+                    db.commit()
+                    self._paper_orders.pop(order["ticket"], None)
+            hedges = db.query(Trade).filter(Trade.status == TradeStatus.OPEN,
+                                            Trade.comment.like("GF_HEDGE%")).all()
+            for trade in hedges:
+                tick = self.get_tick(trade.symbol)
+                if not tick or not trade.sl_price:
+                    continue
+                sell = trade.type == TradeType.SELL
+                if (tick["ask"] >= trade.sl_price) if sell else (tick["bid"] <= trade.sl_price):
+                    move = (trade.entry_price - trade.sl_price) * (1 if sell else -1)
+                    trade.profit_usd = (move / self.get_pip_size(trade.symbol)
+                                        * self.get_pip_value(trade.symbol) * trade.lot_size)
+                    trade.close_price = trade.sl_price
+                    trade.closed_at = datetime.utcnow()
+                    trade.status = TradeStatus.CLOSED
+                    db.commit()
+                    self._paper_sl_closed.add(trade.ticket)
+        except Exception as e:
+            logger.error(f"[PAPER] خطأ في محاكاة الأوامر المعلقة: {e}")
+        finally:
+            db.close()
 
     def get_pip_value(self, symbol: str) -> float:
         """

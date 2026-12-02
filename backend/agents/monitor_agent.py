@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 from loguru import logger
 
 from agents.base_agent import BaseAgent
+from core import grid_firewall
 from core.mt5_connector import MT5Connector
 from core.risk_manager import RiskManager
 from core.signal_bus import BusMessage
@@ -42,6 +43,7 @@ class MonitorAgent(BaseAgent):
         super().__init__("MonitorAgent", interval_sec=AGENTS["monitor_interval_sec"])
         self.mt5  = mt5
         self.risk = RiskManager()
+        self.grid = grid_firewall.GridFirewall(mt5)
         self._db_trade_cache: dict = {}
         self._basket_atr_cache: dict = {}
         self._untracked_state: dict = {}      # P5: حالة ذاكرية لصفقات النظام بلا سجل DB
@@ -127,8 +129,15 @@ class MonitorAgent(BaseAgent):
 
         elif dd_check["mode"] in ("SOFT_STOP", "HEDGE_MODE"):
             await self.bus.emit_dd_alert(self.name, dd_check["dd_pct"], dd_check["mode"])
-            if dd_check["mode"] == "HEDGE_MODE":
+            if dd_check["mode"] == "HEDGE_MODE" and not grid_firewall.enabled():
                 await self._activate_hedge(account)
+
+        # ── 1-هـ: الشبكة وجدار الحماية تحل محل هدف/وقف السلة ──
+        if grid_firewall.enabled():
+            for level, text in self.grid.run():
+                await self.log(level, text)
+            await self._manage_open_positions()
+            return
 
         # ── فحص هدف الربح الكلي ووقف الخسارة للسلة (Basket Profit / Stop Loss) ──
         positions = self.mt5.get_open_positions()
@@ -159,6 +168,9 @@ class MonitorAgent(BaseAgent):
             await self._sync_closed_trades(other_positions)
             return
 
+        await self._manage_open_positions()
+
+    async def _manage_open_positions(self):
         # ── مراقبة كل صفقة ───────────────────────────────────────────
         positions = self.mt5.get_open_positions()
         managed = skipped = 0
@@ -329,6 +341,10 @@ class MonitorAgent(BaseAgent):
         if cur_pips > exc["mfe_pips"]:
             exc["mfe_pips"] = round(cur_pips, 2)
 
+        # 1-هـ: مراكز الشبكة والتحوط يديرها جدار الحماية: لا تعادل ولا وقف متحرك ولا إغلاق جزئي
+        if grid_firewall.enabled() and grid_firewall.is_grid_managed(pos):
+            return True
+
         # P5: كانت الصفقة بلا سجل DB تُهمَل بصمت، وuse_dynamic_sl=False يُوقف كل الإدارة بصمت.
         db_trade, source = self._resolve_state(pos)
         if db_trade is None:
@@ -483,6 +499,10 @@ class MonitorAgent(BaseAgent):
                             logger.error(f"Error querying MT5 deal history for ticket #{trade.ticket}: {history_err}")
 
                     db.commit()
+
+                    # تحوط ورقي (1-هـ): ليس قرار دخول، فلا يُحسب في حماية الخسائر ولا في التعلّم
+                    if str(trade.comment or "").startswith(grid_firewall.HEDGE_COMMENT):
+                        continue
 
                     pnl = float(trade.profit_usd or 0.0)
                     duration_sec = (trade.closed_at - trade.opened_at).total_seconds() if trade.opened_at else 0

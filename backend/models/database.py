@@ -392,6 +392,20 @@ class AnalystCycle(Base):
         }
 
 
+class GridCycle(Base):
+    """1-هـ: دورة شبكة وجدار حماية لزوج واحد؛ تبقى بعد إعادة تشغيل الخادم (core/grid_firewall.py)."""
+    __tablename__ = "grid_cycles"
+
+    id           = Column(Integer, primary_key=True, autoincrement=True)
+    symbol       = Column(String(10), index=True)
+    status       = Column(String(10), index=True)     # ACTIVE / CLOSING / CLOSED
+    state        = Column(Text)                       # JSON
+    close_reason = Column(String(40), nullable=True)
+    net_usd      = Column(Float, nullable=True)
+    opened_at    = Column(DateTime, default=datetime.utcnow)
+    closed_at    = Column(DateTime, nullable=True)
+
+
 # ── Engine ────────────────────────────────────────────────────────────
 engine = create_engine(
     DATABASE_URL_SYNC,

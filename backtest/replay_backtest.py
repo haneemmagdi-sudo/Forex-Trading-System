@@ -64,6 +64,7 @@ ASSUMPTIONS = [
     "Hedge mode (DD>=hedge_dd_percent) is simulated: one hedge per symbol basket per drawdown episode, cooldown in simulated time; "
     "checked ~4 times/bar vs every second live.",
     "Cascade protection counts every losing POSITION close (a 3-layer losing basket counts as 3).",
+    "Grid + hedge firewall mode (grid_firewall_enabled) is NOT simulated: the replay always runs the previous basket rules.",
     "H4 filter built by resampling H1 (server-time bins), including the forming H4 bar like live get_ohlcv(pos 0).",
 ]
 
@@ -709,6 +710,8 @@ class Replay:
     async def run(self, progress: bool = True) -> dict:
         from config import MAGIC_NUMBERS
         self.system_magics = set(MAGIC_NUMBERS.values())
+        grid_mode = self.S.get("grid_firewall_enabled", False)
+        self.S["grid_firewall_enabled"] = False   # غير محاكى هنا؛ يُعاد في finally
         self._make_agent()
         timeline = sorted(set().union(*[set(df.index) for df in self.data.values()]))
         timeline = [t for t in timeline if (self.args.date_from is None or t >= self.args.date_from)
@@ -755,6 +758,7 @@ class Replay:
                     print(f"  ... {ti}/{n}  {t}  equity {self.broker.get_account()['equity']:.2f}  closed {len(self.broker.closed)}", flush=True)
         finally:
             self._sess_patch.stop()
+            self.S["grid_firewall_enabled"] = grid_mode
         for pos in list(self.broker.positions.values()):
             self.broker.positions.pop(pos["ticket"])
             self.broker._record_close(pos, self.broker._price_for(pos), "End_Of_Data")
@@ -844,6 +848,11 @@ def format_summary(rep: dict) -> str:
 def cmd_run(args) -> int:
     from config import STRATEGY
     args.overrides = _parse_overrides(args.set)
+    if args.overrides.get("grid_firewall_enabled"):
+        print("The replay does not simulate the grid + hedge firewall mode (grid_firewall_enabled).", file=sys.stderr)
+        return 2
+    if STRATEGY.get("grid_firewall_enabled"):
+        print("NOTE: grid + hedge firewall mode is NOT simulated; this replay runs the previous basket rules.")
     args.regimes = [x.strip().upper() for x in args.regimes.split(",") if x.strip()] or None
     STRATEGY.update(args.overrides)
     args.date_from = datetime.fromisoformat(args.date_from) if args.date_from else None

@@ -65,6 +65,8 @@ class SafeExecutionGateway:
         take_profit: Optional[float] = None,
         max_lot: Optional[float] = None,
         source: Optional[str] = None,
+        lot_override: Optional[float] = None,
+        order_comment: Optional[str] = None,
     ) -> dict:
         """
         تقييم الإشارة عبر الـ Orchestrator وتمريرها للتنفيذ الآمن
@@ -77,6 +79,7 @@ class SafeExecutionGateway:
         للأوامر اليدوية التي وافق عليها المستخدم:
         stop_loss / take_profit تحلّ محل المستويات المحسوبة بعد التحقق من جهتها،
         وmax_lot سقف لا يتجاوزه اللوت المحسوب، وsource يميّز مصدر الأمر.
+        لعقود الشبكة (1-هـ): lot_override يحل محل اللوت المحسوب، وorder_comment تعليق الأمر.
         """
         ensemble_available = all(
             value is not None
@@ -215,6 +218,8 @@ class SafeExecutionGateway:
         lot_size = round(max(0.01, min(lot_size, 100.0)), 2)
         if max_lot is not None:
             lot_size = max(0.01, min(lot_size, int(max_lot * 100 + 1e-9) / 100))
+        if lot_override is not None:
+            lot_size = lot_override
 
         # 2.4 Available Margin Check
         margin_required = self._calculate_required_margin(symbol, lot_size, entry_price, direction, account)
@@ -228,6 +233,8 @@ class SafeExecutionGateway:
         comment = f"SG_{direction}_{signal_id}" if signal_id else f"SG_{direction}"
         if source:
             comment = f"{source}_{direction}"
+        if order_comment:
+            comment = order_comment
         result = self._route_order(symbol, direction, lot_size, params.sl_price, params.tp_price, entry_price, digits, comment=comment)
         if not result["success"]:
             return {"success": False, "reason": f"Routing failed: {result.get('error')}"}
