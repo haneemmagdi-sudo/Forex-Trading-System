@@ -302,6 +302,11 @@ MAX_FOREX_LEVERAGE: float      = _env_float("MAX_FOREX_LEVERAGE", 100.0)
 LIVE_TRADING_ENABLED: bool     = _env_bool("LIVE_TRADING_ENABLED", False)
 # أقصى عمر (بالدقائق) لتحليل TradingAgents يقبله التنفيذ اليدوي — قيمة سياسة لا نتيجة قياس
 TRADINGAGENTS_MAX_ANALYSIS_AGE_MINUTES: float = _env_float("TRADINGAGENTS_MAX_ANALYSIS_AGE_MINUTES", 15.0)
+# CCM v2 + TimesFM Bridge v2 (وضع الظل فقط — حُدِّد الأفق من 283 سلة في trading.db، وأُوقفت خطوة 4 عند بوابة المرحلة 2)
+CCM_SHADOW_ENABLED: bool       = _env_bool("CCM_SHADOW_ENABLED", True)
+TIMESFM_BRIDGE_SHADOW: bool    = _env_bool("TIMESFM_BRIDGE_SHADOW", True)
+TIMESFM_BRIDGE_POST: bool      = _env_bool("TIMESFM_BRIDGE_POST", False)
+CCM_HORIZON_S: int             = 10040
 
 MAX_SINGLE_TRADE_RISK_PCT: float    = _env_float("MAX_SINGLE_TRADE_RISK_PCT", 0.03)
 MIN_RISK_REWARD_RATIO: float        = _env_float("MIN_RISK_REWARD_RATIO", 1.5)
