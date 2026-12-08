@@ -63,7 +63,8 @@ def run_scenario(
             p.append(p[-1] * math.exp(r))
         px.append(p)
 
-    kw = dict(horizon_s=horizon_bars * BAR_S)
+    # the synthetic market trades 24/7 (no weekends), so weekend awareness must be off here
+    kw = dict(horizon_s=horizon_bars * BAR_S, forex_weekend_aware=False)
     kw.update(cm_kwargs or {})
     cm = ContributionMemory(**kw)
     votes = [{m: rnd.choice((-1.0, 0.0, 1.0)) for m in MEMBERS} for _ in range(n_symbols)]

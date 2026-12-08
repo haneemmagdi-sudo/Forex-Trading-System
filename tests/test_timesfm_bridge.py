@@ -150,3 +150,22 @@ def test_enabled_bridge_posts_a_valid_signalpayload():
     p = board.posted[0]
     assert p.agent_id == "timesfm" and p.signal_direction.value == "BUY"
     assert 0.0 <= p.confidence_score <= 1.0 and math.isfinite(p.timestamp)
+
+
+# ---------------------------------------------------------------- HOLD never posted
+def test_hold_is_never_posted_even_when_posting_is_enabled():
+    """ConsensusEngine counts HOLD weight in its denominator -> a posted HOLD vetoes every BUY/SELL."""
+    board = _Board()
+    live = _bridge(post_enabled=True)
+    hold = live.evaluate("EURUSD", dict(VALID, forecast_momentum_slope=-0.00005), price=1.084, spread_bps=1.0)
+    assert hold.status == STATUS_ACTIVE and hold.direction == "HOLD"
+    assert live.maybe_post(board, hold) is False and board.posted == []
+    assert hold.ccm_vote() == 0.0                        # CCM still records the abstention as 0.0
+
+
+def test_post_hold_flag_is_an_explicit_opt_in():
+    pytest.importorskip("institutional.blackboard")
+    board = _Board()
+    opt_in = _bridge(post_enabled=True, post_hold=True)
+    hold = opt_in.evaluate("EURUSD", dict(VALID, forecast_momentum_slope=-0.00005), price=1.084, spread_bps=1.0)
+    assert opt_in.maybe_post(board, hold) is True and len(board.posted) == 1

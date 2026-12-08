@@ -299,6 +299,8 @@ def test_beta_stop_distance_uses_symbol_point_value():
     beta = BetaOrderFlowAgent.__new__(BetaOrderFlowAgent)   # بلا محرك OFI حقيقي
     beta.point_value = 0.00001
     beta._ofi_engine = None
+    beta._fvg_min_atr_ratio = 0.15     # __new__ يتجاوز __init__ فنُمرّر ما يقرؤه المُنشئ من config
+    beta._ofi_counter_flow_z = 1.8
     df = pd.DataFrame({"open": 2000.0, "high": 2000.1, "low": 1999.9,
                        "close": 2000.0, "tick_volume": 500.0}, index=range(30))
     df.loc[27, "high"] = 2000.2          # شمعة 1 للفجوة

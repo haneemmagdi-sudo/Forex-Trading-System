@@ -906,27 +906,40 @@ def linear_trend_direction(
     return 0
 
 
-def build_zeroed_forecast_metrics() -> Dict[str, object]:
+def build_zeroed_forecast_metrics(
+    backend: Optional[str] = None,
+    inference_count: int = 0,
+    last_close: float = 0.0,
+) -> Dict[str, object]:
     """
     Return a safely zeroed forecast metrics dictionary.
 
     Used as the fallback return value whenever the TimesFM inference
     engine cannot produce a valid forecast (insufficient data, model
-    not loaded, network error).
+    not loaded, disabled, or inference error).
 
-    Returns
-    -------
-    dict
-        ``{"expected_return_delta": 0.0, "forecast_trend_direction": 0,
-           "forecast_vector": [], "last_price": 0.0, "is_valid": False}``
+    Accepts optional keyword arguments (``backend``, ``inference_count``,
+    ``last_close``) required by ``CachedTimesFMService`` while remaining
+    100% backward-compatible with zero-argument callers.
     """
-    return {
+    close_val = float(last_close) if last_close is not None else 0.0
+    result: Dict[str, object] = {
+        # Predictor / feature_pipeline_v2 keys
         "expected_return_delta": 0.0,
         "forecast_trend_direction": 0,
         "forecast_vector": [],
-        "last_price": 0.0,
+        "last_price": close_val,
+        # Extractor / timesfm_bridge keys
+        "timesfm_alpha_delta": 0.0,
+        "forecast_momentum_slope": 0.0,
+        "forecast_variance_risk": 0.0,
+        "last_close": close_val,
         "is_valid": False,
     }
+    if backend is not None:
+        result["backend"] = str(backend)
+        result["inference_count"] = int(inference_count)
+    return result
 
 
 # ─────────────────────────────────────────────────────────────────────────────

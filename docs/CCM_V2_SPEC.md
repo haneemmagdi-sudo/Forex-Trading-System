@@ -25,6 +25,11 @@ Replaces the v1 P0/P1 package (`counterfactual_memory.py`, `jsd_diversity_guard.
   Slope must agree with alpha or the opinion is an active HOLD.
 * Confidence = monotone transform of net edge in [0.5, 0.9]; **not calibrated**.
 * `post_enabled=False` by default: compute + log only. `maybe_post` posts only an ACTIVE payload.
+* `maybe_post` never posts a HOLD (`post_hold=False`). Measured on `institutional/consensus_engine.py`: a HOLD adds its
+  weight to `active_weight` with zero numerator, so a TimesFM HOLD (0.35) would cap |score| at 0.50 < 0.75 and veto all
+  BUY/SELL. Abstain-by-absence leaves consensus byte-for-byte unchanged (pinned by `tests/test_consensus_hold_semantics.py`).
+  Changing ConsensusEngine's HOLD semantics instead was rejected: it flips `rf BUY 0.9 + sentiment HOLD` from HOLD to BUY
+  and feeds `council_would_block` -> reflections/thresholds.
 * `ccm_vote()` returns +1 / -1 / 0 for BUY / SELL / HOLD and `None` for MISSING (absent != abstain).
 
 ## 3. Contribution Memory (`backend/core/contribution_memory.py`)

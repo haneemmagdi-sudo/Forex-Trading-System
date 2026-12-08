@@ -21,6 +21,7 @@ V = {"a": 1.0, "b": -1.0, "c": 0.0}
 
 def _cm(**kw):
     kw.setdefault("horizon_s", H)
+    kw.setdefault("forex_weekend_aware", False)   # synthetic timelines run 24/7
     return ContributionMemory(**kw)
 
 

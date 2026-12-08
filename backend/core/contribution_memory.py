@@ -48,7 +48,9 @@ Point-in-time: `propose(as_of_ts=...)` only sees samples with realized_ts <= as_
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 import json
+import logging
 import math
 import os
 import tempfile
@@ -141,6 +143,46 @@ class Proposal:
         }
 
 
+
+logger = logging.getLogger(__name__)
+
+
+def _forex_weekend_closed_seconds(
+    start_ts: float,
+    end_ts: float,
+    close_utc_hour: int = 22,
+    open_utc_hour: int = 22,
+) -> float:
+    """
+    Compute total seconds in [start_ts, end_ts] that fall inside the standard
+    Forex weekend closure (Friday `close_utc_hour`:00 UTC -> Sunday `open_utc_hour`:00 UTC).
+    Returns 0.0 during continuous Monday-Friday trading hours.
+    """
+    if end_ts <= start_ts:
+        return 0.0
+    start_dt = datetime.fromtimestamp(start_ts, tz=timezone.utc)
+    end_dt = datetime.fromtimestamp(end_ts, tz=timezone.utc)
+
+    days_to_fri = 4 - start_dt.weekday()
+    if start_dt.weekday() > 4:
+        days_to_fri = -(start_dt.weekday() - 4)
+    fri_base = (start_dt + timedelta(days=days_to_fri)).replace(
+        hour=close_utc_hour, minute=0, second=0, microsecond=0
+    )
+
+    closed_total = 0.0
+    cur_close = fri_base
+    while cur_close < end_dt:
+        cur_open = (cur_close + timedelta(days=2)).replace(
+            hour=open_utc_hour, minute=0, second=0, microsecond=0
+        )
+        overlap_start = max(start_dt, cur_close)
+        overlap_end = min(end_dt, cur_open)
+        if overlap_end > overlap_start:
+            closed_total += (overlap_end - overlap_start).total_seconds()
+        cur_close += timedelta(days=7)
+    return closed_total
+
 class ContributionMemory:
     """Thread-safe ledger of (votes, realised horizon return) samples and weight *proposals*."""
 
@@ -162,6 +204,9 @@ class ContributionMemory:
         max_pending_per_symbol: int = 16,
         persistence_path: Optional[str] = None,
         flush_interval_s: float = 60.0,
+        forex_weekend_aware: bool = True,
+        weekend_close_utc_hour: int = 22,
+        weekend_open_utc_hour: int = 22,
     ) -> None:
         if horizon_s <= 0 or half_life_hours <= 0:
             raise ValueError("horizon_s and half_life_hours must be > 0")
@@ -193,9 +238,12 @@ class ContributionMemory:
         self._last_bar_ts: Dict[str, float] = {}           # last accepted bar per symbol
         self._dirty = False
         self._last_flush_mono = float("-inf")   # first flush is never debounced
+        self.forex_weekend_aware = bool(forex_weekend_aware)
+        self.weekend_close_utc_hour = int(weekend_close_utc_hour)
+        self.weekend_open_utc_hour = int(weekend_open_utc_hour)
         self.counters: Dict[str, int] = {
             "observed": 0, "settled": 0, "dup_bar": 0, "gap_skip": 0, "bad_input": 0,
-            "late_dropped": 0, "pending_overflow": 0,
+            "late_dropped": 0, "pending_overflow": 0, "weekend_shifted": 0,
         }
         if self.persistence_path and self.persistence_path.exists():
             self.load()
@@ -263,14 +311,36 @@ class ContributionMemory:
                 return 0
             keep: List[_Pending] = []
             for p in plist:
-                due = p.decision_ts + self.horizon_s
+                closed_s = (
+                    _forex_weekend_closed_seconds(
+                        p.decision_ts,
+                        now_ts,
+                        close_utc_hour=self.weekend_close_utc_hour,
+                        open_utc_hour=self.weekend_open_utc_hour,
+                    )
+                    if self.forex_weekend_aware
+                    else 0.0
+                )
+                due = p.decision_ts + self.horizon_s + closed_s
                 if now_ts < due:                                  # embargo: outcome not yet knowable
                     keep.append(p)
                     continue
-                if now_ts - due > self.max_settle_lateness_s:     # price is not the horizon price
+                lateness_s = now_ts - due
+                if lateness_s > self.max_settle_lateness_s:       # price is not the horizon price
                     self.counters["late_dropped"] += 1
+                    if self.counters["late_dropped"] in (1, 5, 25) or self.counters["late_dropped"] % 100 == 0:
+                        logger.warning(
+                            "[ContributionMemory] late_dropped=%d symbol=%s lateness=%.1fs (max=%.1fs, weekend_closed=%.1fs)",
+                            self.counters["late_dropped"],
+                            symbol,
+                            lateness_s,
+                            self.max_settle_lateness_s,
+                            closed_s,
+                        )
                     self._dirty = True
                     continue
+                if closed_s > 0.0:
+                    self.counters["weekend_shifted"] += 1
                 r = (float(price) - p.entry_price) / p.atr
                 r = max(-self.r_clip, min(self.r_clip, r))
                 self._samples.append(_Sample(p.symbol, p.regime, p.decision_ts, now_ts, r, p.votes))

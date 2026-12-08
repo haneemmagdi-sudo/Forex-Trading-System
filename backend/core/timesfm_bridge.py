@@ -24,7 +24,11 @@ forecast and a dead model into "active, HOLD, 0 bps".  This module fixes that:
   * horizon is 10 bars of the analyst timeframe (H1 -> 10 h), NOT 15 minutes;
   * spread is converted to bps once, here; the edge must beat a round-trip cost;
   * slope must agree with alpha, otherwise HOLD (the two features disagree = no conviction);
-  * it never posts unless `post_enabled=True` (default False = shadow: compute + return only).
+  * it never posts unless `post_enabled=True` (default False = shadow: compute + return only);
+  * even when posting is enabled it NEVER posts a HOLD (`post_hold=False`): ConsensusEngine counts a
+    HOLD's weight in the normalisation denominator, so a TimesFM HOLD (weight 0.35) would cap
+    |score| at 0.50 < 0.75 and veto every BUY/SELL. A HOLD is therefore an ABSTENTION by absence.
+    (CCM still records it as a 0.0 vote via `BridgeResult.ccm_vote()`.)
 
 Confidence is a monotone transform of net edge, NOT a calibrated probability.  Treat it as an
 ordering signal until the CCM ledger (contribution_memory.py) has measured whether it has edge.
@@ -134,9 +138,17 @@ def _finite(x: Any) -> Optional[float]:
 class TimesFMBlackboardBridge:
     """Pure function of (features, price, spread) -> BridgeResult.  No I/O, no global state."""
 
-    def __init__(self, config: Optional[BridgeConfig] = None, *, post_enabled: bool = False) -> None:
+    def __init__(
+        self,
+        config: Optional[BridgeConfig] = None,
+        *,
+        post_enabled: bool = False,
+        post_hold: bool = False,
+    ) -> None:
         self.config = config or BridgeConfig()
         self.post_enabled = bool(post_enabled)
+        # Only set True after ConsensusEngine stops counting HOLD weight in active_weight.
+        self.post_hold = bool(post_hold)
 
     # ------------------------------------------------------------------ core
     def evaluate(
@@ -252,5 +264,7 @@ class TimesFMBlackboardBridge:
             return False
         if result.status != STATUS_ACTIVE or result.payload is None:
             return False                                    # MISSING stays missing
+        if result.direction == "HOLD" and not self.post_hold:
+            return False                                    # HOLD abstains by absence (see module docstring)
         blackboard.post_signal(result.payload)
         return True
